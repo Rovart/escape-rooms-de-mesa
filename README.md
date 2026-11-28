@@ -7,14 +7,14 @@ Escape rooms para jugar en casa, en pantalla o en papel. Cada caso tiene dos arc
 
 ## Casos
 
-| Nº | Caso | Ambientación | Jugadores | Duración | Edad |
-|----|------|--------------|-----------|----------|------|
-| 1 | [El faro de Punta Sombra](casos/01-el-faro-de-punta-sombra/) | Un faro de la costa gallega, 1957 | 1–4 | 60 min | 12+ |
-| 2 | [El jarabe número siete](casos/02-el-jarabe-numero-siete/) | Una botica de pueblo, 1899 | 1–4 | 60 min | 12+ |
+| Nº | Caso | Ambientación | Jugadores | Duración | Edad | Jugar | Imprimir |
+|----|------|--------------|-----------|----------|------|-------|----------|
+| 1 | El faro de Punta Sombra | Un faro de la costa gallega, 1957 | 1–4 | 60 min | 12+ | [Abrir](https://rovart.github.io/escape-rooms-de-mesa/casos/01-el-faro-de-punta-sombra/) | [PDF](casos/01-el-faro-de-punta-sombra/expediente.pdf) |
+| 2 | El jarabe número siete | Una botica de pueblo, 1899 | 1–4 | 60 min | 12+ | [Abrir](https://rovart.github.io/escape-rooms-de-mesa/casos/02-el-jarabe-numero-siete/) | [PDF](casos/02-el-jarabe-numero-siete/expediente.pdf) |
 
 ## Cómo se juega
 
-1. Descargad el `index.html` del caso y abridlo con el navegador, en el ordenador o en el móvil.
+1. Abrid el enlace **Jugar** del caso, en el ordenador o en el móvil. También podéis descargar su `index.html` y abrirlo con el navegador sin conexión (salvo las fuentes, que vienen de Google Fonts).
 2. Pulsad **Empezar el caso**. El cronómetro arranca y aparecen los primeros documentos.
 3. Cada candado abierto da documentos nuevos. Algunos papeles sirven para más de un candado, así que conviene volver a ellos.
 4. Cada candado tiene dos pistas y la solución. Solo cuentan si las abrís.
