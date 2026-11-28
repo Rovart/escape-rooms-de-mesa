@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>El jarabe número siete</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Instrument+Sans:wght@400;500;600&family=La+Belle+Aurore&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Petit+Formal+Script&family=Special+Elite&family=Young+Serif&display=swap">
+<style>
+/* Layout: el mostrador de la botica de noche. Expediente a la izquierda, sala de candados a la derecha; en móvil, uno debajo de otro. Un solo tema oscuro, a propósito: verde de frasco, latón y papel. */
+:root{
+  --night:#0d1814; --panel:#15261e; --panel-2:#1c3127; --line:#2e4a3b;
+  --fg:#ebe5d4; --muted:#9fb1a4; --brass:#d9ae5a; --brass-soft:rgba(217,174,90,.15);
+  --paper:#efe6cd; --paper-2:#e4d8b8; --ink:#2b2219; --iron:#3a2c20; --sepia:#5a4a2f; --green-ink:#2f4d38; --stamp:#9a3a2e; --cobalt:#2f56a0;
+  --ok:#90d5a7; --bad:#f08c7b;
+  --f-display:"Young Serif",Georgia,"Times New Roman",serif;
+  --f-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-book:"Old Standard TT","Times New Roman",Times,serif;
+  --f-hand:"Petit Formal Script","Apple Chancery","Segoe Script",cursive;
+  --f-doctor:"Homemade Apple","Segoe Print","Bradley Hand",cursive;
+  --f-scrawl:"La Belle Aurore","Segoe Print","Bradley Hand",cursive;
+  --f-type:"Special Elite","Courier New",Courier,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--night)}
+body{background:var(--night);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto}
+
+/* ---------- Cabecera ---------- */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding-block:30px 20px}
+.hero svg{width:86px;height:auto;display:block}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,6.2vw,64px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--brass)}
+.hero .lead{margin:12px 0 0;max-width:62ch;color:var(--fg);font-size:15.5px}
+.hero .meta{margin:6px 0 0;color:var(--muted);font-size:14px}
+.flame{transform-origin:60px 147px;animation:flick 2.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scaleY(1)}40%{transform:scaleY(1.12) skewX(-3deg)}70%{transform:scaleY(.94) skewX(2deg)}}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}}
+
+/* ---------- Barra de estado ---------- */
+.statusbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--night);border-block:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:10px;margin-bottom:22px}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-variant-numeric:tabular-nums;font-size:20px;font-weight:600}
+.stat b.warn{color:var(--brass)}
+.pips{display:flex;gap:6px;margin-top:4px}
+.pip{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);background:transparent}
+.pip.on{background:var(--brass);border-color:var(--brass);box-shadow:0 0 10px var(--brass-soft)}
+.pip.now{border-color:var(--brass)}
+.bar-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.statusbar{position:static}.bar-actions{margin-left:0}}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:var(--brass)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--brass);color:#1b150b;border-color:var(--brass)}
+.btn.primary:hover{background:#e6bd6c}
+.btn.ghost{background:transparent}
+.btn.arm{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Distribución ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:28px;align-items:start}
+@media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+.section-h{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.section-h span{font-family:var(--f-ui);font-size:13px;color:var(--muted)}
+.doc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;cursor:pointer;position:relative;line-height:1.25}
+.chip small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.chip span{font-size:14px}
+.chip[aria-selected="true"]{border-color:var(--brass);background:var(--panel-2)}
+.chip .new{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.08em;background:var(--brass);color:#1b150b;border-radius:4px;padding:1px 5px}
+.viewer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,3vw,28px);min-width:0}
+.doc{max-width:780px;margin:0 auto}
+.doc-note{font-size:13px;color:var(--muted);margin:12px 0 0;text-align:center}
+
+/* ---------- Papeles ---------- */
+.paper{background:var(--paper);color:var(--ink);border-radius:2px;padding:clamp(18px,4vw,42px);
+  background-image:radial-gradient(circle at 15% 8%,rgba(255,255,255,.4),transparent 42%),radial-gradient(circle at 88% 92%,rgba(140,100,40,.12),transparent 50%);
+  box-shadow:0 1px 0 rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.38)}
+.paper p{margin:0 0 .8em}
+.hand{font-family:var(--f-hand);font-size:19px;line-height:1.8;color:var(--iron)}
+.hand .r,.doctor .r{text-align:right}
+.doctor{font-family:var(--f-doctor);font-size:14.5px;line-height:2.15;color:#2c2d4c}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1.5px double var(--sepia);padding-bottom:8px;margin-bottom:20px;font-family:var(--f-book);color:var(--sepia)}
+.lh b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--ink)}
+.lh span{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+
+/* Telegrama */
+.telegram{background:#e8dbbd;color:var(--ink);border:1px solid #b7a57c;padding:clamp(16px,3.5vw,32px);font-family:var(--f-book);box-shadow:0 14px 34px rgba(0,0,0,.38);
+  background-image:linear-gradient(90deg,rgba(120,90,40,.06) 1px,transparent 1px);background-size:22px 100%}
+.tg-head{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+.tg-crest{font-family:var(--f-display);font-size:28px;letter-spacing:.22em}
+.tg-sub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sepia)}
+.tg-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:0;margin:0 0 14px;border:1px solid #a8966c}
+.tg-fields div{border:1px solid #a8966c;padding:4px 8px}
+.tg-fields dt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sepia)}
+.tg-fields dd{margin:0;font-family:var(--f-type);font-size:15px}
+.tg-to{font-size:13px;margin:0 0 10px;color:var(--sepia)}
+.tg-body{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:14px}
+.strip{display:inline-block;background:#fbf7ec;color:#1d1a14;font-family:var(--f-type);font-size:clamp(13px,2.1vw,16px);letter-spacing:.05em;padding:3px 10px;box-shadow:0 1px 0 rgba(0,0,0,.18);max-width:100%;overflow-wrap:anywhere}
+.tg-to .strip{font-size:13px}
+.tg-foot{font-size:12px;color:var(--sepia);margin:0;text-align:right}
+.tg-sign{font-family:var(--f-scrawl);font-size:16px;color:var(--ink)}
+
+/* Lámina de balanzas */
+.lam-t{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0 0 2px;text-align:center}
+.lamina .hand{text-align:center;font-size:17px;margin-bottom:6px}
+.legend svg{display:block;width:100%;max-width:360px;margin:0 auto 10px}
+.scales{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.scales svg{display:block;width:100%;height:auto;background:rgba(255,255,255,.28);border:1px solid rgba(90,74,47,.25);border-radius:3px}
+
+/* Herbario */
+.herb-cover{text-align:center;margin-bottom:18px}
+.herb-cover h3{font-family:var(--f-display);font-weight:400;font-size:26px;margin:0}
+.herb-cover .hand{font-size:21px}
+.herb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.pliego{display:block;width:100%;height:auto;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+
+/* Libros */
+.book{font-family:var(--f-book);font-size:15px;line-height:1.6;background-color:#f1ead6}
+.rh{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.16em;border-bottom:1px solid var(--sepia);padding-bottom:4px;margin-bottom:14px;color:var(--sepia)}
+.book h3{font-family:var(--f-book);font-weight:700;font-size:17px;letter-spacing:.06em;text-align:center;margin:0 0 4px}
+.book .sub{text-align:center;font-style:italic;margin:0 0 12px}
+.clave-row{display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px 6px;padding:7px 0;border-top:1px solid rgba(90,74,47,.2)}
+.cn{font-weight:700;font-size:16px}
+.opt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+.opt .txt{flex:1 1 15em;min-width:0}
+.opt .lead{flex:1 1 18px;border-bottom:1.5px dotted rgba(43,34,25,.55);min-width:18px;transform:translateY(-4px)}
+.opt .to{margin-left:auto;text-align:right;font-weight:700}
+.opt .to i{font-weight:400;font-size:13px}
+.opt .ab{font-style:italic;width:1.1em;flex:none}
+.gloss{font-size:13.5px;margin-top:14px;border-top:1px solid var(--sepia);padding-top:8px}
+.farma{container-type:inline-size}
+.farma-lines{overflow-x:auto;padding-bottom:4px;font-size:clamp(10.5px,2.5cqi,15px)}
+.fl{display:grid;grid-template-columns:2.6em max-content;white-space:nowrap}
+.ln{color:#8a7a5a;font-size:12px;text-align:right;padding-right:1em;align-self:center}
+.sc{font-variant:small-caps;letter-spacing:.04em}
+.farma-foot{text-align:center;font-size:12px;color:var(--sepia);margin:12px 0 0!important;letter-spacing:.1em}
+
+/* Tarjetas */
+.card{max-width:520px;margin:0 auto;border-radius:6px}
+.tarjeta .hand{font-size:22px;text-align:center;margin-bottom:10px}
+.pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;font-family:var(--f-hand);font-size:26px;color:var(--iron);font-variant-numeric:lining-nums}
+.pairs span{white-space:nowrap}
+.eq{width:100%;border-collapse:collapse;font-family:var(--f-book);font-size:17px}
+.eq td{padding:8px 6px;border-bottom:1px solid rgba(90,74,47,.25)}
+.eq td:first-child{width:52px;text-align:center;font-size:20px;color:var(--iron)}
+.sym{display:inline-block;width:.9em;height:1.1em;vertical-align:-.2em;overflow:visible}
+.eq .sym{width:28px;height:34px}
+
+/* Pliego plegable */
+.fold-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.fold-wrap svg{display:block;width:100%;height:auto;box-shadow:0 10px 26px rgba(0,0,0,.4);transition:max-width .35s ease}
+.fold-wrap .mk{cursor:pointer}
+.fold-wrap .mk:focus{outline:none}
+.fold-wrap .mk:focus-visible .ring,.fold-wrap .mk.sel .ring{stroke:#b0412f;stroke-width:1.2;fill:rgba(176,65,47,.08)}
+.fold-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-size:14px;color:var(--muted);text-align:center}
+
+/* Puzle */
+.jig{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;background:#22392d;border-radius:8px}
+.jig .piece{cursor:grab}
+.jig .piece:focus{outline:none}
+.jig .piece:focus-visible path.edge{stroke:var(--brass);stroke-width:1}
+.jig-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;font-size:14px;color:var(--muted)}
+.jig-ok{color:var(--ok)}
+
+/* Formulario */
+.formulario{background-color:#f4efdf;background-image:linear-gradient(90deg,transparent 46px,rgba(176,65,47,.45) 46px,rgba(176,65,47,.45) 47.5px,transparent 47.5px),repeating-linear-gradient(transparent 0 33px,rgba(70,100,150,.28) 33px 34px);
+  padding-left:62px;padding-top:40px}
+.formulario .hand{line-height:34px;font-size:18px}
+.formulario .hand p{margin:0 0 34px}
+.f-title{font-size:23px!important;margin:0 0 34px!important}
+.rx-row{display:flex;align-items:baseline;gap:6px}
+.rx-row .nm{flex:0 1 auto}
+.rx-row .lead{flex:1 1 16px;border-bottom:1.5px dotted rgba(58,44,32,.55);min-width:16px;transform:translateY(-6px)}
+.rx-row .ds{white-space:nowrap}
+.rx-row .ds b{font-weight:400;margin:0 6px 0 2px}
+.rx{width:1em;flex:none}
+.rx-list{margin:0 0 34px}
+.margin-note{font-size:16px!important;color:#7a3a2a!important}
+
+/* Notas del final */
+.anselmo{max-width:540px;margin:0 auto;background-color:#e9e3d2;transform:rotate(-.6deg)}
+.anselmo .scrawl{font-family:var(--f-scrawl);font-size:19px;line-height:1.9;color:#1f2a3a}
+
+/* ---------- Sala ---------- */
+.sala{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+@media (max-width:920px){.sala{position:static}}
+.howto{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.howto summary{cursor:pointer;font-weight:600}
+.howto ul{margin:8px 0 2px;padding-left:18px;color:var(--muted);font-size:14px}
+.howto li{margin:4px 0}
+.howto b{color:var(--fg);font-weight:600}
+.locks{display:flex;flex-direction:column;gap:10px}
+.lock{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.lock.current{border-color:var(--brass);box-shadow:0 0 0 3px var(--brass-soft)}
+.lock-h{display:flex;align-items:center;gap:12px}
+.lock-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--brass);color:var(--brass);font-weight:600;flex:none}
+.lock.done .lock-n{background:var(--brass);color:#1b150b}
+.lock-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.lock-t small{color:var(--muted);font-size:12.5px}
+.lock-ans{font-family:var(--f-type);letter-spacing:.12em;color:var(--brass);font-size:14px;white-space:nowrap}
+.where{font-size:14px;color:var(--muted);margin:10px 0}
+.try{display:flex;gap:8px}
+.try input{flex:1;min-width:0;background:var(--night);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-family:var(--f-type);font-size:18px;letter-spacing:.14em;text-transform:uppercase}
+.try input:focus{border-color:var(--brass);outline:none}
+.try input.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.try input.shake{animation:none}}
+.try.multi{flex-direction:column}
+.weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.weights label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.weights .g{display:flex;align-items:center;gap:4px}
+.weights .g i{font-style:normal;color:var(--muted);font-family:var(--f-type)}
+.weights input{width:100%;text-align:center;letter-spacing:.04em}
+.fb{min-height:1.4em;margin:8px 0 0;font-size:14px}
+.fb.bad{color:var(--bad)}
+.hints{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hints .btn{font-size:13px;padding:6px 10px}
+.hint-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hint-list li{background:var(--night);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.hint-list li b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
+.hint-list li.sol b{color:var(--ok)}
+.remaining{color:var(--muted);font-size:13.5px;margin:4px 2px 0}
+.final{background:var(--panel-2);border:1px solid var(--brass);border-radius:12px;padding:16px}
+.final h3{font-family:var(--f-display);font-weight:400;font-size:24px;margin:2px 0 6px}
+.final dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0}
+.final dt{color:var(--muted)}
+.final dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,10,8,.74);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal-card{background:var(--panel);border:1px solid var(--brass);border-radius:14px;max-width:560px;width:100%;padding:24px 24px 20px;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-card h2{font-family:var(--f-display);font-weight:400;font-size:28px;margin:0 0 10px;line-height:1.1}
+.modal-card p{margin:0 0 10px}
+.modal-card .sobre{color:var(--brass);font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+.modal-card .row{display:flex;justify-content:flex-end;margin-top:8px}
+
+#print-dossier{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  body{padding:0!important;color:#000}
+  body::before{display:none!important}
+  .wrap,.modal{display:none!important}
+  #print-dossier{display:block!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p-page{break-after:page;page-break-after:always}
+  .p-break{break-before:page;page-break-before:always;height:0}
+  .p-cover{text-align:center;padding-top:52mm;font-family:var(--f-book);color:#222;font-size:12pt}
+  .p-cover .n{font-family:var(--f-display);font-size:92pt;line-height:1}
+  .p-cover h2{font-family:var(--f-display);font-weight:400;font-size:26pt;margin:3mm 0}
+  .p-cover p{max-width:150mm;margin:3mm auto}
+  .p-cover .warn{margin-top:14mm;letter-spacing:.3em;font-size:9pt;text-transform:uppercase}
+  .p-doc-title{font:600 8pt var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#666;margin:0 0 4mm}
+  .p-caption{font:9pt var(--f-ui);color:#555;margin:3mm 0 0;text-align:center}
+  .paper,.telegram,.pliego,.fold-wrap svg{box-shadow:none!important}
+  .anselmo{transform:none}
+  .paper{padding:10mm}
+  .hand{font-size:13.5pt;line-height:1.7}
+  .doctor{font-size:11.5pt}
+  .scales{grid-template-columns:repeat(2,1fr);gap:5mm}
+  .herb-grid{grid-template-columns:repeat(auto-fit,74mm);justify-content:center;gap:5mm}
+  .herb-cover{margin-bottom:4mm}
+  .book{font-size:11pt}
+  .farma-lines{overflow:visible;font-size:11pt}
+  .fold-wrap svg{max-width:178mm!important}
+  .formulario .hand{font-size:14pt}
+}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <svg viewBox="0 0 120 170" aria-hidden="true">
+      <path d="M60 158 q-7 -8 0 -20 q7 12 0 20z" class="flame" fill="#e2a64a"/>
+      <rect x="44" y="158" width="32" height="8" rx="2" fill="#6d5a3a"/>
+      <path d="M30 26h60v8q-7 5 -7 14v66q0 9 7 14v8h-60v-8q7 -5 7 -14v-66q0 -9 -7 -14z" fill="#ebe5d4"/>
+      <path d="M26 16h68v10h-68z" fill="#2f56a0"/>
+      <circle cx="60" cy="11" r="6" fill="#2f56a0"/>
+      <path d="M37 42h46M37 120h46" stroke="#2f56a0" stroke-width="4"/>
+      <rect x="40" y="58" width="40" height="46" rx="5" fill="none" stroke="#2f56a0" stroke-width="2"/>
+      <text x="60" y="88" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="19" fill="#2f56a0">Nº7</text>
+    </svg>
+    <div>
+      <p class="eyebrow">Escape room de mesa · Caso nº 2</p>
+      <h1>El jarabe <em>número siete</em></h1>
+      <p class="lead">Valdemora, 3 de febrero de 1899. Doña Elvira, la boticaria, está en Madrid. La pequeña de los Quintana arde de fiebre y vosotros, sus mancebos, tenéis que preparar su jarabe antes del amanecer.</p>
+      <p class="meta"><b>1–4 jugadores</b> · <b>60 minutos</b> · a partir de 12 años · en pantalla o impreso</p>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="stat"><small>Tiempo</small><b id="clock">00:00</b></div>
+    <div class="stat"><small>Pistas</small><b id="hintCount">0</b></div>
+    <div class="stat"><small>Candados</small><div class="pips" id="pips"></div></div>
+    <div class="bar-actions">
+      <button class="btn primary" id="startBtn">Empezar el caso</button>
+      <button class="btn" id="printBtn" hidden>Imprimir expediente</button>
+      <button class="btn ghost" id="resetBtn">Reiniciar</button>
+    </div>
+  </div>
+
+  <main class="layout">
+    <section aria-labelledby="exp-h">
+      <h2 class="section-h" id="exp-h">Expediente <span id="docCount"></span></h2>
+      <div class="doc-tabs" id="docTabs" role="tablist" aria-label="Documentos"></div>
+      <div class="viewer" id="viewer" role="tabpanel"></div>
+    </section>
+    <aside class="sala" aria-labelledby="sala-h">
+      <h2 class="section-h" id="sala-h">Sala de investigación</h2>
+      <details class="howto" id="howto" open>
+        <summary>Cómo se juega</summary>
+        <ul>
+          <li><b>Leed el expediente.</b> Cada documento esconde parte de un código.</li>
+          <li><b>Probad los códigos aquí.</b> Cada candado abierto os da documentos nuevos.</li>
+          <li><b>Cruzad información.</b> Algunos papeles sirven para más de un candado.</li>
+          <li><b>A veces hay dos candados a la vez.</b> Podéis repartiros.</li>
+          <li><b>Pistas:</b> dos por candado y la solución. Solo cuentan si las abrís.</li>
+          <li>Papel y lápiz ayudan. Si jugáis con el expediente impreso, abrid cada sobre solo cuando la sala lo diga.</li>
+        </ul>
+      </details>
+      <div class="locks" id="locks"></div>
+    </aside>
+  </main>
+</div>
+
+<div id="print-dossier" aria-hidden="true"></div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <p class="eyebrow" id="modalEyebrow"></p>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div class="row"><button class="btn primary" id="modalBtn">Seguir</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const STORE="jarabe-siete-v1";
+let UID=0;const uid=p=>`${p}${++UID}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Z0-9]/g,"");
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ================= DATOS DEL CASO ================= */
+const TELE=["PREPARAD JARABE NUMERO SIETE PARA NIÑA QUINTANA STOP","LLAVE REBOTICA EN CAJA DE LAS PESAS STOP","CIFRA ES LO QUE PESA CADA FRASCO DE LA LAMINA","AZUL VERDE AMBAR EN ESE ORDEN STOP","LO DEMAS COMO OS ENSEÑE STOP","OJO TELEGRAFISTA ES PRIMO DE RUIZ STOP ELVIRA"];
+const TELE_WORDS=TELE.join(" ").split(/\s+/).length;
+
+const FARMA=[
+"SALICIS CORTEX. Corteza de sauce.",
+"Es la corteza de las ramas jóvenes del sauce blanco, Salix alba,",
+"árbol de la familia de las Salicíneas que crece en la orilla de",
+"los ríos y en los prados húmedos de casi toda la Península.",
+"Se recoge en primavera, cuando sube la savia y la corteza se",
+"separa con facilidad. Se seca a la sombra y se guarda en cajones.",
+"Caracteres. Tiras delgadas y enrolladas, de color pardo verdoso",
+"por fuera y amarillento por dentro; olor débil, sabor amargo.",
+"Contiene salicina, principio cristalizable al que debe su virtud.",
+"Las flores nacen en amentos, y el fruto es una cápsula que se",
+"abre en dos valvas y suelta semillas cubiertas de pelusa blanca.",
+"Virtudes. Tónica y febrífuga. Antes de la quina, que es hoy la reina",
+"de los febrífugos, fue el remedio de los pobres contra las tercianas.",
+"Preparación. En el laboratorio se hace el cocimiento con agua",
+"hirviendo, o el jarabe con miel, según el formulario de cada casa.",
+"El ácido salicílico que de ella se obtiene se halla también en las",
+"flores de la ulmaria, con la que suele asociarse en los jarabes.",
+"Dosis. De una a dos dracmas al día para el adulto, en tres tomas.",
+"Dosis para niños. Regla del doctor Cowling: multiplíquese la dosis",
+"del adulto por la edad del niño más uno, y divídase lo que resulte",
+"entre veinticuatro.",
+"Consérvese en sitio seco, en cajón de madera y lejos de la luz."];
+const PICKS=[[10,7],[14,4],[5,1],[11,1],[6,2],[4,11],[12,13],[2,4],[13,2],[4,6]];
+const SC_HEADS=["Caracteres.","Virtudes.","Preparación.","Dosis para niños.","Dosis."];
+
+const CLAVE=[
+ [1,["Hoja compuesta: varios folíolos separados, unidos a un rabillo común","2"],["Hoja simple: una sola lámina, aunque tenga entrantes profundos","4"]],
+ [2,["Folíolos que nacen todos del mismo punto, como los dedos de una mano","Castaño de Indias"],["Folíolos dispuestos por parejas a lo largo de un eje","3"]],
+ [3,["El folíolo de la punta, mucho mayor que los demás y con tres lóbulos","Ulmaria o reina de los prados"],["Todos los folíolos parecidos","Fresno"]],
+ [4,["Borde liso, sin dientes ni lóbulos","5"],["Borde con dientes o con lóbulos","7"]],
+ [5,["Nervios paralelos, que van de la base a la punta","Llantén"],["Un nervio central, del que salen los demás","6"]],
+ [6,["Hoja de más de 10 cm de largo, sin contar el rabillo","Eucalipto"],["Hoja de menos de 10 cm","Laurel"]],
+ [7,["Lóbulos profundos, que pasan de la mitad de la anchura de la hoja","Artemisa"],["Solo dientes, poco profundos","8"]],
+ [8,["Base de la hoja en forma de corazón","Tilo"],["Base estrecha, sin forma de corazón","9"]],
+ [9,["Superficie arrugada y dientes redondeados","Salvia"],["Superficie lisa y dientes agudos","Menta"]]];
+const LATIN={"Castaño de Indias":"Aesculus hippocastanum","Ulmaria o reina de los prados":"Spiraea ulmaria","Fresno":"Fraxinus excelsior","Llantén":"Plantago major","Eucalipto":"Eucalyptus globulus","Laurel":"Laurus nobilis","Artemisa":"Artemisia vulgaris","Tilo":"Tilia platyphyllos","Salvia":"Salvia officinalis","Menta":"Mentha piperita"};
+
+const FOLD={W:200,H:270,A:1,B:3,marks:[["balanza",22],["mortero",60],["alambique",101],["retorta",144],["matraz",179]],word:"TOMILLO"};
+const LABELS=["Tintura de árnica","Agua de azahar","Jarabe de malvavisco","Ungüento de caléndula","Polvos de regaliz","Aceite de almendras","Bálsamo tranquilo"];
+const SIDE_L=["Nº 3","Nº 8","Nº 11","Nº 14","Nº 19","Nº 22","Nº 27"],SIDE_R=["2 rs.","1 rs.","3 rs.","2 rs.","1 rs.","2 rs.","4 rs."];
+const MARK_NAMES={balanza:"balanza",mortero:"mortero",alambique:"alambique",retorta:"retorta",matraz:"matraz"};
+
+const JIG={W:150,H:100,VW:280,VH:222,seed:1899,board:[65,8],slots:[[6,124],[61,124],[116,124],[171,124],[226,124],[33,180],[88,180],[143,180],[198,180]],perm:[4,0,7,2,8,5,1,6,3]};
+
+const ORDER_MSG="Son los pesos buenos, pero no en el orden del telegrama: azul, verde, ámbar.";
+const KEY2="Revisad el segundo pliego: ¿son dientes pequeños o lóbulos profundos?";
+const KEY3="Revisad el tercer pliego: el folíolo de la punta, ¿es igual que los demás?";
+const KEY4="Revisad el cuarto pliego: ¿de dónde salen los folíolos?";
+const GRAINS="Eso son granos. La balanza nueva pesa en gramos.";
+const SCRUP="Eso son escrúpulos. La balanza nueva pesa en gramos.";
+const LOCKS=[
+ {id:"pesas",title:"Caja de las pesas",kind:"Candado de 3 cifras",len:3,num:true,req:[],sobre:1,
+  where:"La caja de madera del mostrador donde doña Elvira guarda las pesas de latón.",
+  answers:["638"],
+  nudges:{"368":ORDER_MSG,"386":ORDER_MSG,"683":ORDER_MSG,"836":ORDER_MSG,"863":ORDER_MSG},
+  hints:["El telegrama dice que la cifra es lo que pesa cada frasco de la lámina, en el orden azul, verde, ámbar. Las tres balanzas de la lámina están en equilibrio: lo de un platillo pesa lo mismo que lo del otro.",
+   "La primera balanza dice que un frasco azul pesa lo mismo que dos verdes. La segunda, que el ámbar pesa 2 g más que el azul. Con la tercera (ámbar y verde juntos pesan 11 g) ya se puede calcular todo."],
+  solution:"Si el verde pesa V, el azul pesa 2V y el ámbar 2V + 2. Ámbar y verde juntos pesan 11 g, así que 3V + 2 = 11 y V = 3. Azul 6, verde 3 y ámbar 8: 638.",
+  story:{t:"La llave de la rebotica",p:["Entre las pesas de latón, envuelta en un pañuelo, está la llave grande de la rebotica.","Dentro huele a manzanilla y a cera. En el escritorio de doña Elvira está su herbario y, al lado, un manual de botánica abierto por la clave de las plantas. Al fondo, el armario de los simples: doce cajones de plantas secas y un candado de cinco letras."]}},
+ {id:"armario",title:"Armario de los simples",kind:"Candado de 5 letras",len:5,req:["pesas"],sobre:2,
+  where:"Doce cajones de plantas secas en la rebotica. El candado tiene cinco ruedas de letras.",
+  answers:["SAUCE"],
+  nudges:{"SAUCL":"Casi. Medid la hoja del quinto pliego con su barra de escala.","SMUCE":KEY2,"SSUCE":KEY2,"STUCE":KEY2,"SAFCE":KEY3,"SAUUE":KEY4,"SAUFE":KEY4,"MAUCE":"Revisad el primer pliego: ¿la superficie es lisa o arrugada?","TAUCE":"Revisad el primer pliego: ¿la base tiene forma de corazón?","SALVIA":"El candado tiene cinco ruedas: una letra por pliego."},
+  hints:["La portada del herbario dice «Cada pliego, una letra». Poned nombre a cada pliego con la clave de las plantas: empezad siempre por el punto 1 y elegid una de las dos frases hasta llegar a un nombre.",
+   "El pliego 1 es una hoja simple, con dientes redondeados, base estrecha y superficie arrugada: Salvia, la S. En el pliego 5 decide el tamaño: comparad la hoja con la barra de 10 cm dibujada en el mismo pliego."],
+  solution:"Salvia, Artemisa, Ulmaria, Castaño de Indias y Eucalipto (la hoja mide más que la barra de 10 cm). Las iniciales forman SAUCE, que es justo lo que lleva el jarabe.",
+  story:{t:"Cinco ruedas: S·A·U·C·E",p:["El armario cruje al abrirse. En el cajón del sauce, debajo de las tiras de corteza seca, hay una tarjeta escrita con la letra de doña Elvira.","La corteza de sauce es lo primero que lleva el jarabe: apartadla. En el estante de arriba está la Farmacopea Española, con una tira de papel marcando una página."]}},
+ {id:"laboratorio",title:"Puerta del laboratorio",kind:"Candado de 7 letras",len:7,req:["armario"],sobre:3,
+  where:"La puerta del laboratorio, al fondo de la rebotica. Siete ruedas de letras.",
+  answers:["ULMARIA"],
+  nudges:{"REINADELOSPRADOS":"Ese es el nombre popular de una planta. ¿Cómo se llama en la clave?","LAREINADELOSPRADOS":"Ese es el nombre popular de una planta. ¿Cómo se llama en la clave?","ELLABORATORIOSEABRECONLAREINADELOSPRADOS":"Eso es lo que dice la tarjeta. Ahora falta saber qué planta es la reina de los prados.","SPIRAEA":"Ese es su nombre en latín. El candado quiere el nombre en castellano.","QUINA":"La quina es la reina de los febrífugos. La tarjeta habla de otra reina.","SAUCE":"Esa palabra ya abrió el armario."},
+  hints:["La tarjeta empieza por «F. E., pág. 412»: es la página 412 de la Farmacopea Española, la que estaba marcada. Cada pareja de números señala una palabra de esa página.",
+   "El primer número es la línea (al margen están numeradas de cinco en cinco) y el segundo, la palabra dentro de la línea. Por ejemplo, 10·7 es la séptima palabra de la línea 10: «el». Las diez palabras forman una frase."],
+  solution:"La frase es «el laboratorio se abre con la reina de los prados». En la clave de las plantas, la reina de los prados es la ulmaria: ULMARIA.",
+  story:{t:"El laboratorio",p:["Hornillo, alambique y tres morteros de mármol. A la izquierda, la frasquera: un armarito de cristal lleno de tinturas, con un candado de siete letras. En la puerta hay un pliego de etiquetas con algo escrito a mano.","Sobre la mesa, el formulario de la casa, el cuaderno de recetas de doña Elvira, cerrado con una cerradura de cuatro cifras. Al lado, la cajita de las obleas, llena de trocitos de papel: doña Elvira tiene la manía de apuntar las combinaciones y romperlas «para que nadie las lea de un vistazo».","Ahora hay dos candados abiertos a la vez. Podéis repartiros."]}},
+ {id:"frasquera",title:"Frasquera",kind:"Candado de 7 letras",len:7,req:["laboratorio"],sobre:4,
+  where:"Un armarito de cristal con los frascos de tinturas. Siete ruedas de letras.",
+  answers:["TOMILLO"],
+  nudges:{"ROMERO":"El candado tiene siete letras.","ULMARIA":"Esa palabra ya abrió el laboratorio."},
+  hints:["En el pliego de etiquetas, doña Elvira escribió: «Que el mortero bese a la retorta». Los dibujitos del borde de arriba marcan por dónde se puede doblar la hoja.",
+   "Doblad la hoja en acordeón, hacia atrás, hasta que la línea del mortero toque la línea de la retorta: la franja de en medio queda escondida. Los medios signos de los dos lados se juntan y se leen de arriba abajo. En pantalla, pulsad el mortero y luego la retorta."],
+  solution:"Al juntar el mortero con la retorta, los medios signos de los márgenes forman, de arriba abajo, TOMILLO.",
+  story:{t:"La frasquera",p:["Tintura de árnica, de valeriana, de tomillo… En la balda de abajo, sujeta con un frasco, está la tarjeta que doña Elvira usa con la balanza nueva.","Coged también las sumidades de tomillo: van en el jarabe."]}},
+ {id:"formulario",title:"Formulario de la casa",kind:"Cerradura de 4 cifras",len:4,num:true,req:["laboratorio"],sobre:5,
+  where:"El cuaderno de recetas de doña Elvira, cerrado con una cerradura de cuatro cifras.",
+  answers:["3806"],
+  nudges:{"3608":"Alguna cifra está mal encajada. Revisad los trozos de en medio.","8806":"Alguna cifra está mal encajada. Revisad los trozos de en medio.","3606":"Alguna cifra está mal encajada. Revisad los trozos de en medio.","3866":"Alguna cifra está mal encajada. Revisad los trozos de en medio."},
+  hints:["Los trocitos de papel de la cajita de las obleas son de una misma receta. Recortadlos y juntadlos como un puzle: los bordes rasgados tienen que encajar. En pantalla, arrastrad los trozos al recuadro.",
+   "Empezad por las esquinas, que tienen dos bordes rectos. El membrete de la botica va arriba y el sello, a la derecha. Las cifras grandes quedan partidas entre varios trozos."],
+  solution:"Reconstruida, la receta dice: «Formulario: 3806. Y rompe este papel, Elvira, que te conozco».",
+  story:{t:"El formulario",p:["La cerradura salta. El cuaderno está lleno de recetas con la letra apretada de doña Elvira, y todas usan los pesos antiguos de botica, como le enseñaron en la Facultad.","Una cinta roja marca la página del número 7."]}},
+ {id:"balanza",title:"Balanza de precisión",kind:"Tres pesos en gramos",req:["frasquera","formulario"],sobre:6,
+  multi:["Corteza de sauce","Flor de ulmaria","Tomillo"],
+  where:"La balanza nueva del laboratorio pesa en gramos. Pesad cada planta para el frasco de Rosa.",
+  answers:["12-6-3"],
+  nudges:{"48-24-12":"Esas son las cantidades para un adulto. Mirad qué dice el formulario sobre los niños.","16-8-4":"Revisad la edad de Rosa en el recado de don Julián.","14-7-3.5":"Revisad la edad de Rosa en el recado de don Julián.","960-480-240":GRAINS,"240-120-60":GRAINS,"40-20-10":SCRUP,"10-5-2.5":SCRUP},
+  hints:["El formulario da las cantidades para un adulto con los signos antiguos de botica. La tarjeta de la frasquera dice cuánto vale cada signo y cuántos granos tiene un gramo.",
+   "Pasad cada cantidad a escrúpulos, luego a granos y luego a gramos. Después rebajadla para Rosa: la regla de los niños está en la página 412 de la Farmacopea, y la edad de Rosa, en el recado de don Julián."],
+  solution:"Sauce: 1 onza, 5 dracmas y 1 escrúpulo = 40 escrúpulos = 960 granos = 48 g. Ulmaria: 6 dracmas y 2 escrúpulos = 20 escrúpulos = 24 g. Tomillo: 3 dracmas y 1 escrúpulo = 10 escrúpulos = 12 g. Rosa tiene 5 años: (5 + 1) ÷ 24 = 1/4. Para Rosa: 12 g, 6 g y 3 g.",
+  story:null}
+];
+
+const DOCS=[
+ {id:"julian",sobre:0,kind:"Nota",title:"Recado de don Julián",render:docJulian},
+ {id:"telegrama",sobre:0,kind:"Telegrama",title:"Telegrama de Madrid",render:docTelegrama},
+ {id:"balanzas",sobre:0,kind:"Lámina",title:"Lámina de las balanzas",render:docBalanzas},
+ {id:"herbario",sobre:1,kind:"Herbario",title:"Herbario de E. S.",render:docHerbario},
+ {id:"clave",sobre:1,kind:"Libro",title:"Clave de las plantas",render:docClave},
+ {id:"tarjeta",sobre:2,kind:"Tarjeta",title:"Tarjeta del cajón",render:docTarjeta},
+ {id:"farmacopea",sobre:2,kind:"Libro",title:"Farmacopea, pág. 412",render:docFarmacopea},
+ {id:"etiquetas",sobre:3,kind:"Plegable",title:"Pliego de etiquetas",render:docEtiquetas},
+ {id:"trozos",sobre:3,kind:"Recortable",title:"Trozos de papel",render:docTrozos},
+ {id:"pesos",sobre:4,kind:"Tarjeta",title:"Pesos de botica",render:docPesos},
+ {id:"formulario",sobre:5,kind:"Receta",title:"Formulario · Nº 7",render:docFormulario},
+ {id:"elvira",sobre:6,kind:"Carta",title:"Carta de doña Elvira",render:docElvira},
+ {id:"anselmo",sobre:6,kind:"Nota",title:"Nota bajo la puerta",render:docAnselmo}
+];
+const SOBRES=["Para empezar","Abrid al abrir la caja de las pesas","Abrid al abrir el armario de los simples","Abrid al entrar en el laboratorio","Abrid al abrir la frasquera","Abrid al abrir el formulario","Abrid solo con el jarabe preparado"];
+
+/* ================= ESTADO ================= */
+const fresh=()=>({started:false,running:false,startAt:0,elapsed:0,solved:[],hints:{},wrong:0,seen:["julian"],doc:"julian",fold:null,sel:null,pieces:null,finishedAt:null});
+let S=fresh();
+function load(){try{const r=localStorage.getItem(STORE);if(r)S=Object.assign(fresh(),JSON.parse(r));}catch(e){}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+const isSolved=id=>S.solved.includes(id);
+const available=l=>!isSolved(l.id)&&l.req.every(isSolved);
+const allDone=()=>LOCKS.every(l=>isSolved(l.id));
+const sobreOpen=i=>i===0||LOCKS.some(l=>l.sobre===i&&isSolved(l.id));
+const unlockedDocs=()=>DOCS.filter(d=>sobreOpen(d.sobre));
+const totalHints=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
+const elapsed=()=>S.running?S.elapsed+(Date.now()-S.startAt):S.elapsed;
+function fmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(x).padStart(2,"0");}
+
+/* ================= SIGNOS DE BOTICA ================= */
+function sym(k){
+  const p={dracma:"M4 4H15L8.5 11Q16 11.5 15.5 16.5Q15 21.5 9 21.5Q5 21.5 4 18.5",
+    onza:"M4 9H15L8.5 15Q16 15.5 15.5 19.5Q15 23.5 9 23.5Q5 23.5 4 21M3.5 6Q6 1 10 3Q14 5 16.5 1.5",
+    escrupulo:"M4 6Q9 1 14 5Q18 9 14 15Q10 21 4 18M6.5 12H14.5",
+    receta:"M4 21V3H10Q15 3 15 7.5Q15 12 10 12H4M9 12L17 22M12 20L17 15"}[k];
+  const name={dracma:"dracma",onza:"onza",escrupulo:"escrúpulo",receta:"receta"}[k];
+  return `<svg class="sym" viewBox="0 0 20 24" role="img" aria-label="${name}"><path d="${p}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/* ================= DOCUMENTOS ================= */
+function docJulian(){return `<div class="paper">
+<div class="lh"><b>Dr. Julián Mena</b><span>Médico titular · Valdemora</span></div>
+<div class="doctor">
+<p class="r">Valdemora, 3 de febrero de 1899.<br>Las nueve de la noche.</p>
+<p>A los mancebos de la Botica Saldaña:</p>
+<p>La pequeña de los Quintana, Rosa, de cinco años, lleva dos días con calentura y esta noche pasa de cuarenta. Necesito el jarabe número 7 de doña Elvira, que es lo único que le ha bajado la fiebre otras veces.</p>
+<p>He puesto un telegrama a doña Elvira, que está en Madrid. La respuesta os llegará a vosotros.</p>
+<p>Mateo, el hermano, pasará a recoger el frasco antes del amanecer. Pesad con cuidado: es muy chiquita.</p>
+<p class="r">J. Mena</p></div></div>`;}
+
+function docTelegrama(){return `<div class="telegram">
+<div class="tg-head"><div class="tg-crest">TELÉGRAFOS</div><div class="tg-sub">Estación de Valdemora</div></div>
+<dl class="tg-fields"><div><dt>Procedencia</dt><dd>MADRID</dd></div><div><dt>Número</dt><dd>214</dd></div><div><dt>Palabras</dt><dd>${TELE_WORDS}</dd></div><div><dt>Día</dt><dd>3 feb.</dd></div><div><dt>Hora</dt><dd>21:40</dd></div></dl>
+<p class="tg-to">Destinatario: <span class="strip">MANCEBOS BOTICA SALDAÑA · VALDEMORA</span></p>
+<div class="tg-body">${TELE.map(l=>`<span class="strip">${esc(l)}</span>`).join("")}</div>
+<p class="tg-foot">Entregado a las 22:05 · El telegrafista, <span class="tg-sign">P. Ruiz</span></p></div>`;}
+
+/* --- Lámina de las balanzas --- */
+const ITEM_W={azul:24,verde:18,ambar:26,w1:11,w10:15};
+function itemSVG(k,x,b){
+  switch(k){
+    case"azul":return `<rect x="${x-3.5}" y="${b-36}" width="7" height="16" fill="#2f56a0" stroke="#1d3566" stroke-width=".8"/><rect x="${x-4.8}" y="${b-38.5}" width="9.6" height="3" rx="1" fill="#1d3566"/><circle cx="${x}" cy="${b-11}" r="11" fill="#2f56a0" stroke="#1d3566" stroke-width=".8"/><path d="M${x-7} ${b-13}q1.5 -5 6.5 -6.5" stroke="rgba(255,255,255,.55)" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    case"verde":return `<path d="M${x-9} ${b}V${b-30}q0 -6 6 -8V${b-46}h6V${b-38}q6 2 6 8V${b}Z" fill="#3e7a4b" stroke="#24492c" stroke-width=".8"/><rect x="${x-4}" y="${b-49.5}" width="8" height="3.5" rx="1" fill="#24492c"/><path d="M${x-5} ${b-26}v18" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linecap="round"/>`;
+    case"ambar":return `<rect x="${x-13}" y="${b-20}" width="26" height="20" rx="5" fill="#c9862c" stroke="#7a4f16" stroke-width=".8"/><rect x="${x-10}" y="${b-25}" width="20" height="5" rx="1.5" fill="#7a4f16"/><path d="M${x-8} ${b-16}v10" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-linecap="round"/>`;
+    case"w1":return `<rect x="${x-4.5}" y="${b-8}" width="9" height="8" rx="1" fill="#c9a24a" stroke="#7d6420" stroke-width=".7"/><circle cx="${x}" cy="${b-9.5}" r="2" fill="#c9a24a" stroke="#7d6420" stroke-width=".6"/><text x="${x}" y="${b-13.5}" text-anchor="middle" font-family="Old Standard TT, serif" font-size="6.2" font-weight="700" fill="#3b2d22">1 g</text>`;
+    case"w10":return `<rect x="${x-7}" y="${b-14}" width="14" height="14" rx="1.5" fill="#c9a24a" stroke="#7d6420" stroke-width=".7"/><circle cx="${x}" cy="${b-16}" r="2.6" fill="#c9a24a" stroke="#7d6420" stroke-width=".6"/><text x="${x}" y="${b-21}" text-anchor="middle" font-family="Old Standard TT, serif" font-size="6.2" font-weight="700" fill="#3b2d22">10 g</text>`;
+  }
+  return "";
+}
+function panItems(list,cx,b){const g=4,ws=list.map(k=>ITEM_W[k]),tot=ws.reduce((a,c)=>a+c,0)+g*(list.length-1);let x=cx-tot/2,s="";list.forEach((k,i)=>{s+=itemSVG(k,x+ws[i]/2,b);x+=ws[i]+g;});return `<g transform="translate(${cx} ${b}) scale(1.22) translate(${-cx} ${-b})">${s}</g>`;}
+function scaleSVG(n,L,R){
+  const names={azul:"frasco azul",verde:"frasco verde",ambar:"frasco ámbar",w1:"pesa de 1 g",w10:"pesa de 10 g"};
+  const say=l=>l.map(k=>names[k]).join(", ");
+  return `<svg viewBox="0 0 200 126" role="img" aria-label="Balanza ${n}: a la izquierda ${say(L)}; a la derecha ${say(R)}; en equilibrio">
+<text x="9" y="16" font-family="Young Serif, Georgia, serif" font-size="12" fill="#5a4a2f">${n}</text>
+<path d="M82 121h36l-5 -7h-26z" fill="#7a5a2a"/><rect x="98" y="34" width="4" height="81" fill="#9a7432"/>
+<path d="M34 34L4 91M34 34L64 91M166 34L136 91M166 34L196 91" stroke="#7d6420" stroke-width=".7"/>
+<path d="M30 34H170" stroke="#9a7432" stroke-width="3.5" stroke-linecap="round"/><circle cx="100" cy="34" r="4.5" fill="#c9a24a" stroke="#7d6420"/><path d="M100 29.5l-2.5 -9h5z" fill="#7d6420"/>
+<path d="M1 91h66q-5 8 -33 8t-33 -8z" fill="#c9a24a" stroke="#7d6420" stroke-width=".8"/><path d="M133 91h66q-5 8 -33 8t-33 -8z" fill="#c9a24a" stroke="#7d6420" stroke-width=".8"/>
+${panItems(L,34,91)}${panItems(R,166,91)}</svg>`;
+}
+function legendSVG(){
+  return `<svg viewBox="0 0 220 70" role="img" aria-label="Frascos de muestra: azul, verde y ámbar">${itemSVG("azul",45,52)}${itemSVG("verde",110,52)}${itemSVG("ambar",175,52)}
+<text x="45" y="66" text-anchor="middle" font-family="Petit Formal Script, cursive" font-size="10" fill="#3a2c20">azul</text><text x="110" y="66" text-anchor="middle" font-family="Petit Formal Script, cursive" font-size="10" fill="#3a2c20">verde</text><text x="175" y="66" text-anchor="middle" font-family="Petit Formal Script, cursive" font-size="10" fill="#3a2c20">ámbar</text></svg>`;
+}
+function docBalanzas(){return `<div class="paper lamina"><h3 class="lam-t">Lámina para aprender a pesar</h3>
+<p class="hand">Para los mancebos: las tres balanzas están en equilibrio. — E.</p>
+<div class="legend">${legendSVG()}</div>
+<div class="scales">${scaleSVG(1,["verde","verde"],["azul"])}${scaleSVG(2,["ambar"],["azul","w1","w1"])}${scaleSVG(3,["ambar","verde"],["w10","w1"])}</div></div>`;}
+
+/* --- Herbario: hojas prensadas dibujadas con fórmulas --- */
+const DARK="#46512c",VEIN="rgba(238,234,200,.62)";
+function marg(o,t,side,win){
+  const ph=side?(o.ph||0):0;
+  if(o.margin==="crenate"){const s=Math.abs(Math.sin(o.n*Math.PI*t+ph));return 1-o.d*win+o.d*win*Math.sqrt(s);}
+  if(o.margin==="serrate"){const f=((o.n*t+ph)%1+1)%1;return 1-o.d*win+o.d*win*f;}
+  if(o.margin==="lobed"){const f=((o.n*t)%1+1)%1,tri=1-Math.abs(2*f-1),lobe=o.min+(1-o.min)*Math.pow(tri,o.p||.7),g=((o.n*3*t)%1+1)%1;return lobe*(.93+.07*g);}
+  return 1;
+}
+function blade(o){
+  const N=o.N||170,R=[],Lf=[],L=o.L;
+  const cx=t=>(o.bend||0)*L*t*t;
+  const hwAt=t=>o.W/2*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(t,o.a||1))),o.b||1);
+  for(let i=0;i<=N;i++){const t=i/N,hw=hwAt(t),win=Math.pow(Math.max(0,Math.sin(Math.PI*t)),.4),x=cx(t),y=-L*t;
+    R.push([x+hw*marg(o,t,0,win),y]);Lf.push([x-hw*marg(o,t,1,win),y]);}
+  const pts=R.concat(Lf.reverse());
+  const d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")+"Z";
+  let mid="M0 0";for(let i=1;i<=24;i++){const t=i/24*.97;mid+=`L${cx(t).toFixed(1)} ${(-L*t).toFixed(1)}`;}
+  let veins="";const nv=o.nv||7;
+  const ts=o.veinTs||Array.from({length:nv},(_,k)=>(k+1)/(nv+1)*.9);
+  ts.forEach(t0=>{const t1=Math.min(.98,t0+(o.vs??.1)),x0=cx(t0),y0=-L*t0,x1=cx(t1),y1=-L*t1,h=hwAt(t1)*(o.vr||.8);
+    veins+=`M${x0.toFixed(1)} ${y0.toFixed(1)}L${(x1+h).toFixed(1)} ${y1.toFixed(1)}M${x0.toFixed(1)} ${y0.toFixed(1)}L${(x1-h).toFixed(1)} ${y1.toFixed(1)}`;});
+  return {d,mid,veins};
+}
+function tape(x,y,r,w){w=w||26;return `<rect x="${x-w/2}" y="${y-4}" width="${w}" height="8" transform="rotate(${r} ${x} ${y})" fill="rgba(238,226,192,.88)" stroke="rgba(140,120,80,.4)" stroke-width=".5"/>`;}
+function layered(parts,fill){ // parts: [{b,tr}] -> contorno unido: primero trazos, luego rellenos, luego nervios
+  return parts.map(p=>`<path transform="${p.tr}" d="${p.b.d}" fill="none" stroke="${DARK}" stroke-width="2" stroke-linejoin="round"/>`).join("")
+    +parts.map(p=>`<path transform="${p.tr}" d="${p.b.d}" fill="${fill}"/>`).join("")
+    +parts.map(p=>`<path transform="${p.tr}" d="${p.b.mid}" stroke="${VEIN}" stroke-width=".9" fill="none"/><path transform="${p.tr}" d="${p.b.veins}" stroke="${VEIN}" stroke-width=".5" fill="none"/>`).join("");
+}
+function drawSalvia(id){
+  const b=blade({L:88,W:38,a:.95,b:.7,margin:"crenate",n:26,d:.1,ph:.7,nv:7,vs:.12,vr:.85});
+  return `<defs><clipPath id="${id}c"><path d="${b.d}"/></clipPath><pattern id="${id}p" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 2.2q1.1 -1.5 2.2 0t2.3 0M2.2 0v4.5" stroke="rgba(35,40,15,.32)" stroke-width=".45" fill="none"/></pattern></defs>
+<g transform="translate(150 232) rotate(-6)"><path d="M0 44Q4 22 0 0" stroke="${DARK}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="${b.d}" fill="#7f8a55" stroke="${DARK}" stroke-width="1"/><rect x="-30" y="-95" width="60" height="100" fill="url(#${id}p)" clip-path="url(#${id}c)"/><path d="${b.mid}" stroke="${VEIN}" stroke-width="1" fill="none"/><path d="${b.veins}" stroke="${VEIN}" stroke-width=".55" fill="none"/></g>${tape(152,263,-14)}`;
+}
+function drawArtemisa(){
+  const n=4.5,tips=[];for(let k=0;k<5;k++){const t=(k+.5)/n;if(t>.08&&t<.9)tips.push(t-.05);}
+  const b=blade({L:128,W:92,a:1,b:.85,margin:"lobed",n,min:.14,p:.8,veinTs:tips,vs:.05,vr:.9});
+  return `<g transform="translate(150 298) rotate(4)"><path d="M0 36Q-4 18 0 0" stroke="${DARK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>${layered([{b,tr:""}],"#8b9673")}</g>${tape(147,322,12)}`;
+}
+function drawUlmaria(){
+  const p0=[150,390],c=[136,250],p1=[156,112];
+  const P=f=>[(1-f)*(1-f)*p0[0]+2*(1-f)*f*c[0]+f*f*p1[0],(1-f)*(1-f)*p0[1]+2*(1-f)*f*c[1]+f*f*p1[1]];
+  const ang=f=>{const dx=2*(1-f)*(c[0]-p0[0])+2*f*(p1[0]-c[0]),dy=2*(1-f)*(c[1]-p0[1])+2*f*(p1[1]-c[1]);return Math.atan2(dx,-dy)*180/Math.PI;};
+  const lat=blade({L:36,W:17,a:1,b:.8,margin:"serrate",n:8,d:.14,nv:4,vs:.12}),tiny=blade({L:10,W:5,margin:"entire",nv:1}),
+        mid=blade({L:62,W:30,a:1.05,b:.8,margin:"serrate",n:11,d:.12,nv:5,vs:.12}),side=blade({L:50,W:25,a:1.05,b:.8,margin:"serrate",n:9,d:.12,nv:4,vs:.12});
+  const parts=[];
+  [.26,.43,.59,.73].forEach(f=>{const [x,y]=P(f),a=ang(f);parts.push({b:lat,tr:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a+62).toFixed(1)})`},{b:lat,tr:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a-62).toFixed(1)})`});});
+  [.35,.51,.66].forEach(f=>{const [x,y]=P(f),a=ang(f);parts.push({b:tiny,tr:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a+70).toFixed(1)})`},{b:tiny,tr:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a-70).toFixed(1)})`});});
+  const [tx,ty]=P(1),ta=ang(1);
+  parts.push({b:side,tr:`translate(${tx} ${ty}) rotate(${(ta-40).toFixed(1)})`},{b:side,tr:`translate(${tx} ${ty}) rotate(${(ta+40).toFixed(1)})`},{b:mid,tr:`translate(${tx} ${ty}) rotate(${ta.toFixed(1)})`});
+  let rach="M"+p0.join(" ");for(let i=1;i<=20;i++){const [x,y]=P(i/20);rach+=`L${x.toFixed(1)} ${y.toFixed(1)}`;}
+  return `<path d="${rach}" stroke="${DARK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>${layered(parts,"#6f7d46")}${tape(148,366,-8)}`;
+}
+function drawCastano(){
+  const ox=150,oy=258,angles=[-66,66,-33,33,0],lens=[84,84,112,112,132];
+  let s=`<path d="M150 390Q144 326 150 ${oy}" stroke="${DARK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  angles.forEach((a,i)=>{const L=lens[i],b=blade({L,W:L*.34,a:1.55,b:.75,margin:"serrate",n:Math.round(L/6),d:.08,nv:9,vs:.08,vr:.85});
+    s+=`<g transform="translate(${ox} ${oy}) rotate(${a})"><path d="M0 0V-10" stroke="${DARK}" stroke-width="1.8" stroke-linecap="round"/><g transform="translate(0 -9)">${layered([{b,tr:""}],"#738449")}</g></g>`;});
+  return s+`<circle cx="${ox}" cy="${oy}" r="2.2" fill="${DARK}"/>${tape(149,350,10)}`;
+}
+function drawEucalipto(){
+  const b=blade({L:172,W:30,a:.75,b:.9,margin:"entire",bend:.1,nv:11,vs:.06,vr:.8});
+  return `<g transform="translate(92 333) rotate(27)"><path d="M0 26Q-5 12 0 0" stroke="${DARK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>${layered([{b,tr:""}],"#80906a")}</g>${tape(84,338,-30)}${tape(170,214,-30,22)}`;
+}
+const HERB=[
+ {n:1,where:"Huerto de la botica",when:"mayo de 1897",draw:drawSalvia},
+ {n:2,where:"Ribazo del molino",when:"agosto de 1897",draw:drawArtemisa},
+ {n:3,where:"Prado de la fuente",when:"junio de 1897",draw:drawUlmaria},
+ {n:4,where:"Paseo de la estación",when:"mayo de 1898",draw:drawCastano},
+ {n:5,where:"Jardín del casino",when:"octubre de 1898",draw:drawEucalipto}];
+function scaleBar(x,y){
+  let s="";for(let i=0;i<10;i++)s+=`<rect x="${x+i*10}" y="${y-3.5}" width="10" height="3.5" fill="${i%2?"#f4eddb":"#3b2d22"}" stroke="#3b2d22" stroke-width=".4"/>`;
+  return s+[0,5,10].map(v=>`<text x="${x+v*10}" y="${y-7}" text-anchor="middle" font-family="Old Standard TT, serif" font-size="7" fill="#3b2d22">${v}</text>`).join("")+`<text x="${x+104}" y="${y}" font-family="Old Standard TT, serif" font-size="7" fill="#3b2d22">cm</text>`;
+}
+function pliegoSVG(h){const id=uid("pl");
+  return `<svg class="pliego" viewBox="0 0 300 400" role="img" aria-label="Pliego ${h.n} del herbario, con una hoja prensada, sin nombre">
+<rect width="300" height="400" fill="#f4eddb"/><rect x=".5" y=".5" width="299" height="399" fill="none" stroke="#cbbd97"/>
+${h.draw(id)}
+${scaleBar(18,384)}
+<g transform="translate(176 326)"><rect width="114" height="62" fill="#fbf6e6" stroke="#8c7b55" stroke-width=".8"/><line x1="6" y1="26" x2="108" y2="26" stroke="#c9b98f" stroke-width=".6"/><line x1="6" y1="44" x2="108" y2="44" stroke="#c9b98f" stroke-width=".6"/>
+<text x="57" y="12" text-anchor="middle" font-family="Old Standard TT, serif" font-size="7" letter-spacing=".8" fill="#5a4a2f">HERBARIO DE E. S.</text>
+<text x="8" y="35" font-family="Petit Formal Script, cursive" font-size="9.5" fill="#3a2c20">${esc(h.where)}</text>
+<text x="8" y="53" font-family="Petit Formal Script, cursive" font-size="9.5" fill="#3a2c20">${esc(h.when)}</text></g>
+<text x="282" y="30" text-anchor="end" font-family="Young Serif, Georgia, serif" font-size="24" fill="#5a4a2f">${h.n}</text></svg>`;}
+function docHerbario(mode){
+  const cover=`<div class="herb-cover"><h3>Herbario de E. S.</h3><p class="hand">Cada pliego, una letra.</p></div>`;
+  if(mode==="print")return `<div class="paper">${cover}<div class="herb-grid">${HERB.slice(0,4).map(pliegoSVG).join("")}</div></div><div class="p-break"></div><p class="p-doc-title">Sobre 1 · Herbario de E. S. (continuación)</p><div class="paper"><div class="herb-grid">${HERB.slice(4).map(pliegoSVG).join("")}</div></div>`;
+  return `<div class="paper">${cover}<div class="herb-grid">${HERB.map(pliegoSVG).join("")}</div></div>`;
+}
+
+function docClave(){
+  const opt=(ab,[txt,to])=>{const isNum=/^\d+$/.test(to);return `<div class="opt"><span class="ab">${ab}</span><span class="txt">${esc(txt)}</span><span class="lead"></span><span class="to">${isNum?esc(to):`${esc(to)} <i>(${LATIN[to]})</i>`}</span></div>`;};
+  return `<div class="paper book"><div class="rh"><span>FLORA MEDICINAL DE LA PENÍNSULA</span><span>97</span></div>
+<h3>CLAVE PARA DETERMINAR LAS PLANTAS POR SUS HOJAS</h3>
+<p class="sub">Empiécese siempre por el número 1 y elíjase, en cada número, la frase que convenga a la hoja. La cifra de la derecha dice a qué número hay que pasar.</p>
+${CLAVE.map(([n,a,b])=>`<div class="clave-row"><span class="cn">${n}</span><div>${opt("a.",a)}${opt("b.",b)}</div></div>`).join("")}
+<p class="gloss"><b>Folíolo:</b> cada una de las hojitas en que se divide una hoja compuesta. <b>Lóbulo:</b> parte saliente del borde, separada de las demás por un entrante. <b>Rabillo:</b> el pecíolo, que une la hoja al tallo.</p></div>`;
+}
+
+function docTarjeta(){return `<div class="paper card tarjeta"><p class="hand">F. E., pág. 412</p>
+<div class="pairs">${PICKS.map(([l,w])=>`<span>${l}·${w}</span>`).join("")}</div></div>`;}
+
+function farmaLine(l,i){
+  let h=esc(l);
+  if(i===0)return `<b>${h}</b>`;
+  for(const s of SC_HEADS){if(l.startsWith(s)){h=`<span class="sc">${esc(s)}</span>`+esc(l.slice(s.length));break;}}
+  return h;
+}
+function docFarmacopea(){return `<div class="paper book farma"><div class="rh"><span>412</span><span>FARMACOPEA ESPAÑOLA</span><span>&nbsp;</span></div>
+<div class="farma-lines">${FARMA.map((l,i)=>`<div class="fl"><span class="ln">${(i+1)%5===0?i+1:""}</span><span>${farmaLine(l,i)}</span></div>`).join("")}</div>
+<p class="farma-foot">SEXTA EDICIÓN · MADRID, 1884</p></div>`;}
+
+/* --- Pliego de etiquetas (plegable) --- */
+function icon(k,x,y){const g=s=>`<g transform="translate(${x} ${y})" fill="none" stroke="#5a4a2f" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round">${s}</g>`;
+  switch(k){
+    case"balanza":return g(`<path d="M0 -6V5M-5 5h10M-7 -4h14M-7 -4l-2.5 5h5zM7 -4l-2.5 5h5z"/>`);
+    case"mortero":return g(`<path d="M-6.5 -1h13q0 6.5 -6.5 6.5t-6.5 -6.5zM-3 5.5h6M1 -1l5 -6.5"/>`);
+    case"alambique":return g(`<path d="M-7 5h9v-5q0 -5.5 -4.5 -5.5t-4.5 5.5zM-2.5 -5.5v-1.5M2 -3.5l6.5 3v6"/>`);
+    case"retorta":return g(`<circle cx="-3" cy="2" r="4.2"/><path d="M0 -1.2l8 -5"/>`);
+    case"matraz":return g(`<path d="M-1.8 -6.5h3.6M-1.2 -6.5v4.2l-5.3 8.3h13l-5.3 -8.3v-4.2"/>`);
+  }return "";}
+function foldArt(p){
+  const ax=FOLD.marks[FOLD.A][1],bx=FOLD.marks[FOLD.B][1];
+  let s=`<rect width="${FOLD.W}" height="${FOLD.H}" fill="#f4ecd6"/><rect x="3" y="3" width="${FOLD.W-6}" height="${FOLD.H-6}" fill="none" stroke="#b7a57c" stroke-width=".5"/>`;
+  FOLD.marks.forEach(([k,x])=>{s+=`<line x1="${x}" y1="0" x2="${x}" y2="4" stroke="#5a4a2f" stroke-width=".5"/><line x1="${x}" y1="${FOLD.H-4}" x2="${x}" y2="${FOLD.H}" stroke="#5a4a2f" stroke-width=".5"/>`+icon(k,x,14);});
+  s+=`<text x="${(ax+bx)/2}" y="38" text-anchor="middle" font-family="Petit Formal Script, cursive" font-size="8.6" fill="#3a2c20">Que el mortero bese a la retorta.</text><text x="${bx-8}" y="49" text-anchor="end" font-family="Petit Formal Script, cursive" font-size="8.6" fill="#3a2c20">E.</text>`;
+  FOLD.word.split("").forEach((ch,i)=>{const y=60+i*29;
+    s+=`<rect x="${ax+7}" y="${y}" width="${bx-ax-14}" height="22" rx="3" fill="#fbf6e6" stroke="#2f4d38" stroke-width=".7"/><rect x="${ax+9}" y="${y+2}" width="${bx-ax-18}" height="18" rx="2" fill="none" stroke="#2f4d38" stroke-width=".3"/>`;
+    s+=`<text x="${(ax+bx)/2}" y="${y+14.3}" text-anchor="middle" font-family="Old Standard TT, serif" font-size="7.4" fill="#2b2219">${esc(LABELS[i])}</text>`;
+    s+=`<text x="13" y="${y+14}" font-family="Old Standard TT, serif" font-size="6.4" fill="#6b5a3a">${SIDE_L[i]}</text><text x="${FOLD.W-13}" y="${y+14}" text-anchor="end" font-family="Old Standard TT, serif" font-size="6.4" fill="#6b5a3a">${SIDE_R[i]}</text>`;
+    s+=`<text x="${ax}" y="${y+19.5}" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="25" fill="#2b2219" clip-path="url(#${p}L)">${ch}</text>`;
+    s+=`<text x="${bx}" y="${y+19.5}" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="25" fill="#2b2219" clip-path="url(#${p}R)">${ch}</text>`;
+  });
+  return s;
+}
+function docEtiquetas(mode){
+  const p=uid("fo"),ax=FOLD.marks[FOLD.A][1],bx=FOLD.marks[FOLD.B][1],W=FOLD.W,H=FOLD.H;
+  const defs=`<clipPath id="${p}L"><rect x="0" y="0" width="${ax}" height="${H}"/></clipPath><clipPath id="${p}R"><rect x="${bx}" y="0" width="${W-bx}" height="${H}"/></clipPath>`;
+  const art=`<g id="${p}art">${foldArt(p)}</g>`;
+  if(mode==="print")return `<div class="fold-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pliego de etiquetas"><defs>${defs}</defs>${art}</svg></div>`;
+  const f=S.fold;
+  if(f){const a=FOLD.marks[f[0]][1],b=FOLD.marks[f[1]][1],w=W-(b-a);
+    const svg=`<svg viewBox="0 0 ${w} ${H}" style="max-width:${Math.round(520*w/W)}px" role="img" aria-label="Pliego doblado: la marca del ${MARK_NAMES[FOLD.marks[f[0]][0]]} junto a la del ${MARK_NAMES[FOLD.marks[f[1]][0]]}"><defs>${defs}${art}<clipPath id="${p}a"><rect x="0" y="0" width="${a}" height="${H}"/></clipPath><clipPath id="${p}b"><rect x="${b}" y="0" width="${W-b}" height="${H}"/></clipPath></defs>
+<g clip-path="url(#${p}a)"><use href="#${p}art"/></g><g transform="translate(${a-b} 0)"><g clip-path="url(#${p}b)"><use href="#${p}art"/></g></g>
+<line x1="${a}" y1="0" x2="${a}" y2="${H}" stroke="rgba(90,74,47,.35)" stroke-width=".6"/></svg>`;
+    return `<div class="fold-wrap">${svg}<div class="fold-ctrl"><span>Hoja doblada: ${MARK_NAMES[FOLD.marks[f[0]][0]]} junto a ${MARK_NAMES[FOLD.marks[f[1]][0]]}.</span><button class="btn" id="unfold">Desplegar</button></div></div>`;}
+  const marks=FOLD.marks.map(([k,x],i)=>`<g class="mk${S.sel===i?" sel":""}" data-mark="${i}" tabindex="0" role="button" aria-label="Marca del ${MARK_NAMES[k]}"><rect class="ring" x="${x-10}" y="3" width="20" height="22" rx="4" fill="transparent" stroke="transparent"/></g>`).join("");
+  return `<div class="fold-wrap"><svg viewBox="0 0 ${W} ${H}" style="max-width:520px" role="img" aria-label="Pliego de etiquetas"><defs>${defs}</defs>${art}${marks}</svg>
+<div class="fold-ctrl"><span>${S.sel===null?"La hoja se puede doblar por las marcas del borde: pulsad dos dibujos.":`Marca del ${MARK_NAMES[FOLD.marks[S.sel][0]]} elegida. Pulsad otra.`}</span></div></div>`;
+}
+
+/* --- Trozos de papel (puzle) --- */
+function jigPieces(){
+  const r=rng(JIG.seed),cw=JIG.W/3,ch=JIG.H/3,v=[],h=[];
+  for(let j=0;j<=3;j++){v[j]=[];for(let i=0;i<3;i++){const x=j*cw,y0=i*ch,y1=(i+1)*ch,pts=[[x,y0]];if(j>0&&j<3)for(let k=1;k<7;k++)pts.push([x+(r()-.5)*5.5,y0+(y1-y0)*k/7+(r()-.5)*2]);pts.push([x,y1]);v[j][i]=pts;}}
+  for(let i=0;i<=3;i++){h[i]=[];for(let j=0;j<3;j++){const y=i*ch,x0=j*cw,x1=(j+1)*cw,pts=[[x0,y]];if(i>0&&i<3)for(let k=1;k<9;k++)pts.push([x0+(x1-x0)*k/9+(r()-.5)*2,y+(r()-.5)*5.5]);pts.push([x1,y]);h[i][j]=pts;}}
+  const out=[];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const pts=[...h[i][j],...v[j+1][i].slice(1),...h[i+1][j].slice().reverse().slice(1),...v[j][i].slice().reverse().slice(1,-1)];
+    out.push({i,j,d:"M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")+"Z",cx:(j+.5)*cw,cy:(i+.5)*ch});
+  }
+  return out;
+}
+const PIECES=jigPieces();
+function recetaArt(){
+  const hand='font-family="Petit Formal Script, cursive" fill="#3a2c20"';
+  return `<rect width="150" height="100" fill="#f7f0dc"/>
+<text x="75" y="13" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="9.5" fill="#2f4d38" letter-spacing=".6">BOTICA SALDAÑA</text>
+<text x="75" y="20" text-anchor="middle" font-family="Old Standard TT, serif" font-size="4.4" fill="#5a4a2f" letter-spacing=".6">PLAZA MAYOR, 4 · VALDEMORA</text>
+<line x1="10" y1="24" x2="140" y2="24" stroke="#2f4d38" stroke-width=".5"/>
+<path d="M12 41V29H16.5Q20 29 20 32.2Q20 35.4 16.5 35.4H12M15.5 35.4L21.5 42M17.8 40.4L21.5 36.8" fill="none" stroke="#2f4d38" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="27" y="38.5" ${hand} font-size="8.5">Formulario:</text>
+<text x="26" y="73" ${hand} font-size="30" text-anchor="middle">3</text><text x="50" y="73" ${hand} font-size="30" text-anchor="middle">8</text><text x="75" y="73" ${hand} font-size="30" text-anchor="middle">0</text><text x="100" y="73" ${hand} font-size="30" text-anchor="middle">6</text>
+<text x="75" y="86" ${hand} font-size="5.6" text-anchor="middle">Y rompe este papel, Elvira, que te conozco.</text>
+<text x="12" y="95" font-family="Old Standard TT, serif" font-size="4" fill="#7a6a4a">Valdemora, ........ de ........................ de 189....</text>
+<g transform="translate(127 52) rotate(-14)" opacity=".72"><circle r="12.5" fill="none" stroke="#8a3d5a" stroke-width=".8"/><circle r="9.6" fill="none" stroke="#8a3d5a" stroke-width=".5"/><text y="2" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="5.6" fill="#8a3d5a">B. S.</text><text y="-5.2" text-anchor="middle" font-family="Old Standard TT, serif" font-size="2.6" fill="#8a3d5a" letter-spacing=".3">VALDEMORA</text></g>`;
+}
+function initPieces(){const cw=JIG.W/3,ch=JIG.H/3;return PIECES.map((pc,k)=>{const [sx,sy]=JIG.slots[JIG.perm[k]];return[+(sx-pc.j*cw).toFixed(1),+(sy-pc.i*ch).toFixed(1)];});}
+const pieceOK=(k)=>{const q=S.pieces&&S.pieces[k];return q&&Math.abs(q[0]-JIG.board[0])<.01&&Math.abs(q[1]-JIG.board[1])<.01;};
+function docTrozos(mode){
+  const p=uid("jg"),defs=`<g id="${p}art">${recetaArt()}</g>${PIECES.map((pc,k)=>`<clipPath id="${p}c${k}"><path d="${pc.d}"/></clipPath>`).join("")}`;
+  if(mode==="print"){
+    const angs=[-12,8,174,-5,19,-170,3,-21,11],order=[4,0,7,2,8,5,1,6,3];
+    const g=order.map((k,s)=>{const pc=PIECES[k],cx=33.3+(s%3)*66.7,cy=45+Math.floor(s/3)*90;return `<g transform="translate(${cx} ${cy}) rotate(${angs[s]}) translate(${-pc.cx} ${-pc.cy})"><g clip-path="url(#${p}c${k})"><use href="#${p}art"/></g><path d="${pc.d}" fill="none" stroke="#777" stroke-width=".35"/></g>`;}).join("");
+    return `<svg viewBox="0 0 200 270" role="img" aria-label="Nueve trozos de papel para recortar"><defs>${defs}</defs>${g}</svg><p class="p-caption">Recortad los trozos por el borde.</p>`;
+  }
+  if(!S.pieces)S.pieces=initPieces();
+  const [bx,by]=JIG.board,done=PIECES.every((_,k)=>pieceOK(k));
+  const pieces=PIECES.map((pc,k)=>`<g class="piece" data-k="${k}" tabindex="0" role="button" aria-label="Trozo ${k+1}" transform="translate(${S.pieces[k][0]} ${S.pieces[k][1]})" filter="url(#${p}sh)"><g clip-path="url(#${p}c${k})"><use href="#${p}art"/></g><path class="edge" d="${pc.d}" fill="none" stroke="#bdae86" stroke-width=".5"/></g>`).join("");
+  return `<svg class="jig" viewBox="0 0 ${JIG.VW} ${JIG.VH}" role="img" aria-label="Mesa con los trozos de papel"><defs>${defs}<filter id="${p}sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity=".45"/></filter></defs>
+<rect x="${bx-1}" y="${by-1}" width="${JIG.W+2}" height="${JIG.H+2}" rx="2" fill="rgba(0,0,0,.18)" stroke="rgba(217,174,90,.55)" stroke-width=".8" stroke-dasharray="3 3"/>
+<text x="${bx+JIG.W/2}" y="${by+JIG.H/2+3}" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="8" fill="rgba(235,229,212,.4)">Juntad aquí los trozos</text>
+<g class="pieces">${pieces}</g></svg>
+<div class="jig-ctrl"><span id="jigMsg" class="${done?"jig-ok":""}" aria-live="polite">${done?"Todos los trozos encajan.":"Arrastrad los trozos. Con el teclado: Tab para elegir y flechas para mover."}</span><button class="btn" id="jigReset">Mezclar de nuevo</button></div>`;
+}
+
+function docPesos(){return `<div class="paper card"><p class="hand" style="text-align:center;font-size:22px">Para la balanza nueva</p>
+<table class="eq"><tbody>
+<tr><td>${sym("onza")}</td><td>1 onza</td><td>= 8 dracmas</td></tr>
+<tr><td>${sym("dracma")}</td><td>1 dracma</td><td>= 3 escrúpulos</td></tr>
+<tr><td>${sym("escrupulo")}</td><td>1 escrúpulo</td><td>= 24 granos</td></tr>
+<tr><td style="font-family:var(--f-book)">gr.</td><td>20 granos</td><td>= 1 gramo</td></tr></tbody></table>
+<p class="hand" style="font-size:17px;margin:14px 0 0">La balanza nueva solo entiende de gramos. — E.</p></div>`;}
+
+function docFormulario(){
+  const row=(nm,ds)=>`<div class="rx-row"><span class="nm">${nm}</span><span class="lead"></span><span class="ds">${ds}</span></div>`;
+  const q=(k,n)=>`${sym(k)}<b>${n}</b>`;
+  return `<div class="paper formulario"><div class="hand">
+<p class="f-title">Nº 7 · Jarabe febrífugo de sauce</p>
+<div class="rx-list"><div class="rx-row"><span class="rx">${sym("receta")}</span><span class="nm">Corteza de sauce</span><span class="lead"></span><span class="ds">${q("onza",1)} ${q("dracma",5)} ${q("escrupulo",1)}</span></div>
+${row("Flor de ulmaria",`${q("dracma",6)} ${q("escrupulo",2)}`)}
+${row("Sumidades de tomillo",`${q("dracma",3)} ${q("escrupulo",1)}`)}
+${row("Miel de romero",q("onza",6))}
+${row("Agua","c. s.")}</div>
+<p>Hiérvanse las plantas un cuarto de hora en el agua, cuélese y mézclese con la miel. Para un adulto, una cucharada cada seis horas.</p>
+<p class="margin-note">Para niños, rebájense las plantas por la regla de la Farmacopea (pág. 412). La miel, siempre la misma.</p></div></div>`;
+}
+
+function docElvira(){return `<div class="paper"><div class="hand">
+<p>Para mis mancebos, el día que tengáis que preparar el número 7 sin mí.</p>
+<p>Si estáis leyendo esto, ya habéis pesado el jarabe. Enhorabuena: esta noche habéis sido boticarios, aunque todavía no tengáis el título.</p>
+<p>Ahora, el secreto. Anselmo Ruiz lleva doce años intentando robarme esta fórmula y nunca ha entendido que no hay nada que robar. El sauce, la ulmaria y el tomillo vienen en cualquier libro. Lo que no viene en ningún libro es el cuidado: la misma planta que cura a un hombre puede hacer daño a una niña. Por eso os he hecho pesar dos veces. Ya lo dijo Paracelso hace cuatro siglos: la dosis hace el veneno.</p>
+<p>En la caja fuerte guardo otra fórmula del número 7, muy bonita, con su sello y todo. Es para Anselmo, por si algún día la roba. Lleva agua de borrajas.</p>
+<p>Y lo del número: Anselmo y yo compartimos mesa en el laboratorio de la Facultad. Este jarabe nos salió a la séptima prueba; las seis primeras sabían a demonios. Discutimos por quién lo había inventado y no nos hemos vuelto a hablar.</p>
+<p>Dejad la luz de la botica encendida hasta que vuelva.</p>
+<p class="r">Elvira Saldaña</p></div></div>`;}
+
+function docAnselmo(){return `<div class="paper anselmo"><div class="scrawl">
+<p>4 de febrero, al amanecer.</p>
+<p>A los mancebos de doña Elvira:</p>
+<p>Me enteré por mi primo, el del telégrafo. Perdonadle, es un cotilla.</p>
+<p>He pasado la noche con la farmacia abierta, al otro lado de la plaza, por si os faltaba algo. No he llamado: no me habríais abierto, y habríais hecho bien.</p>
+<p>Me alegro mucho por la niña. Decídselo a Elvira. Y decidle también que la séptima prueba fue idea mía.</p>
+<p style="text-align:right">A. Ruiz<br>Farmacia Moderna</p></div></div>`;}
+
+/* ================= SALA ================= */
+function renderPips(){const p=$("#pips");p.innerHTML=LOCKS.map(l=>`<span class="pip${isSolved(l.id)?" on":""}${available(l)&&S.started?" now":""}" title="${isSolved(l.id)?esc(l.title):"Cerrado"}"></span>`).join("");p.setAttribute("aria-label",`${S.solved.length} de ${LOCKS.length} candados abiertos`);}
+function renderTabs(){
+  const docs=unlockedDocs();
+  $("#docCount").textContent=`${docs.length} de ${DOCS.length} documentos`;
+  $("#docTabs").innerHTML=docs.map(d=>`<button class="chip" role="tab" data-doc="${d.id}" aria-selected="${d.id===S.doc}"><small>${d.kind}</small><span>${d.title}</span>${S.seen.includes(d.id)?"":'<em class="new">NUEVO</em>'}</button>`).join("");
+}
+function renderDoc(){
+  const d=DOCS.find(x=>x.id===S.doc)||DOCS[0];
+  $("#viewer").innerHTML=`<div class="doc">${d.render("screen")}</div>`;
+  if(d.id==="etiquetas")bindFold();
+  if(d.id==="trozos")bindJig();
+}
+function lockForm(l){
+  if(l.multi)return `<form class="try multi" data-lock="${l.id}" autocomplete="off"><div class="weights">${l.multi.map((m,k)=>`<label for="ans-${l.id}-${k}"><span>${m}</span><span class="g"><input id="ans-${l.id}-${k}" inputmode="decimal" maxlength="7" placeholder="0"><i>g</i></span></label>`).join("")}</div><button class="btn primary" type="submit">Pesar</button></form>`;
+  return `<form class="try" data-lock="${l.id}" autocomplete="off"><input id="ans-${l.id}" ${l.num?'inputmode="numeric"':'autocapitalize="characters"'} maxlength="${l.len+8}" aria-label="Código para ${esc(l.title)}" placeholder="${"·".repeat(l.len)}"><button class="btn primary" type="submit">Probar</button></form>`;
+}
+function renderLocks(){
+  const box=$("#locks");let h="";
+  LOCKS.forEach((l,i)=>{
+    if(isSolved(l.id)){h+=`<div class="lock done"><div class="lock-h"><div class="lock-n">✓</div><div class="lock-t"><b>${l.title}</b><small>${l.kind}</small></div><div class="lock-ans">${esc(l.multi?l.answers[0].split("-").map(x=>x+" g").join(" · "):l.answers[0])}</div></div></div>`;}
+    else if(available(l)){
+      const n=S.hints[l.id]||0;
+      const list=[...l.hints.slice(0,Math.min(n,2)).map((t,k)=>`<li><b>Pista ${k+1}</b>${esc(t)}</li>`),...(n>=3?[`<li class="sol"><b>Solución</b>${esc(l.solution)}</li>`]:[])].join("");
+      h+=`<div class="lock current"><div class="lock-h"><div class="lock-n">${i+1}</div><div class="lock-t"><b>${l.title}</b><small>${l.kind}</small></div></div>
+<p class="where">${esc(l.where)}</p>${lockForm(l)}
+<p class="fb" id="fb-${l.id}" aria-live="polite"></p>
+<div class="hints">${[0,1,2].map(k=>`<button class="btn" data-lock="${l.id}" data-hint="${k}" ${k>n?"disabled":""} ${k<n?"hidden":""}>${k<2?`Pista ${k+1}`:"Ver solución"}</button>`).join("")}</div>
+${list?`<ul class="hint-list">${list}</ul>`:""}</div>`;
+    }
+  });
+  const hidden=LOCKS.filter(l=>!isSolved(l.id)&&!available(l)).length;
+  if(hidden)h+=`<p class="remaining">Quedan ${hidden} candado${hidden>1?"s":""} más por descubrir.</p>`;
+  if(allDone()){
+    const t=S.finishedAt??elapsed(),mins=t/60000,hn=totalHints();
+    const rank=mins<=60&&hn===0?"Boticarios con título":mins<=60&&hn<=4?"Mancebos de confianza":mins<=75?"Mancebos":"Aprendices de rebotica";
+    h+=`<div class="final"><p class="eyebrow" style="color:var(--brass)">Caso cerrado</p><h3>Rosa está fuera de peligro</h3><p style="margin:0;color:var(--muted);font-size:14px">Leed los dos últimos documentos del expediente.</p>
+<dl><dt>Tiempo</dt><dd>${fmt(t)}</dd><dt>Pistas</dt><dd>${hn}</dd><dt>Códigos fallidos</dt><dd>${S.wrong}</dd><dt>Rango</dt><dd>${rank}</dd></dl></div>`;
+  }
+  box.innerHTML=h;
+  box.querySelectorAll("form.try").forEach(f=>f.addEventListener("submit",onTry));
+  box.querySelectorAll("[data-hint]").forEach(b=>b.addEventListener("click",onHint));
+}
+function renderStart(){const b=$("#startBtn");b.hidden=allDone();b.textContent=!S.started?"Empezar el caso":S.running?"Pausar":"Reanudar";b.classList.toggle("primary",!S.running);}
+function tick(){const e=S.finishedAt??elapsed(),c=$("#clock");c.textContent=fmt(e);c.classList.toggle("warn",e>60*60000);}
+function renderAll(){renderPips();renderTabs();renderDoc();renderLocks();tick();renderStart();$("#hintCount").textContent=totalHints();}
+
+/* ================= INTERACCIÓN ================= */
+function begin(){if(!S.started){S.started=true;S.startAt=Date.now();$("#howto").open=false;}if(!S.running){S.running=true;S.startAt=Date.now();}}
+function start(){if(S.started&&S.running){S.elapsed=elapsed();S.running=false;}else begin();save();renderAll();}
+function onTry(ev){
+  ev.preventDefault();
+  const id=ev.currentTarget.dataset.lock,l=LOCKS.find(x=>x.id===id),fb=$("#fb-"+id);let v;
+  if(l.multi){
+    const vals=l.multi.map((_,k)=>{const s=$(`#ans-${id}-${k}`).value.replace(",",".").replace(/[^0-9.]/g,"");return s===""||isNaN(+s)?"":String(+s);});
+    if(vals.some(x=>x==="")){fb.className="fb bad";fb.textContent="Escribid las tres cantidades, en gramos.";return;}
+    v=vals.join("-");
+  }else{v=norm($("#ans-"+id).value);if(!v){fb.className="fb bad";fb.textContent="Escribid un código antes de probar.";return;}}
+  begin();
+  if(l.answers.includes(v)){
+    S.solved.push(l.id);
+    const newDocs=DOCS.filter(d=>d.sobre===l.sobre);
+    if(newDocs.length)S.doc=newDocs[0].id;
+    if(allDone()){S.elapsed=elapsed();S.running=false;S.finishedAt=S.elapsed;}
+    save();renderAll();
+    const docsTxt=`<p class="sobre">Nuevos documentos en el expediente: ${newDocs.map(d=>d.title).join(", ")}. Si jugáis en papel, abrid el sobre ${l.sobre}.</p>`;
+    if(l.story)openModal(`Candado ${S.solved.length} de ${LOCKS.length} abierto`,l.story.t,l.story.p.map(t=>`<p>${esc(t)}</p>`).join("")+docsTxt,"Ver los documentos");
+    else openModal("Caso cerrado","El jarabe está listo",`<p>Doce gramos de corteza de sauce, seis de flor de ulmaria y tres de tomillo. Hierve el agua, se cuela y se mezcla con la miel. Cuando Mateo llama a la puerta, el frasco todavía está tibio.</p><p>A las siete de la mañana llega otro recado de don Julián: «La fiebre ha bajado. Rosa ha pedido pan con chocolate».</p><p>Al guardar el formulario, de entre las últimas páginas cae una carta para vosotros. Y alguien ha deslizado una nota por debajo de la puerta de la botica.</p>`+docsTxt,"Leer la carta");
+  }else{
+    S.wrong++;save();
+    let msg=l.nudges[v];
+    if(!msg&&l.multi){const want=l.answers[0].split("-"),ok=v.split("-").filter((x,k)=>x===want[k]).length;msg=`La balanza no se equilibra: ${ok} de 3 cantidades ${ok===1?"es correcta":"son correctas"}.`;}
+    if(!msg)msg=l.num&&v.length!==l.len?`Este candado tiene ${l.len} cifras.`:!l.num&&v.length!==l.len?`Este candado tiene ${l.len} letras.`:"No se abre. Revisad el expediente.";
+    fb.className="fb bad";fb.textContent=msg;
+    const inp=l.multi?$(`#ans-${id}-0`):$("#ans-"+id);
+    ev.currentTarget.querySelectorAll("input").forEach(x=>{x.classList.remove("shake");void x.offsetWidth;x.classList.add("shake");});
+    if(!l.multi)inp.select();
+  }
+}
+let armTimer=null;
+function onHint(ev){
+  const b=ev.currentTarget,k=+b.dataset.hint,l=LOCKS.find(x=>x.id===b.dataset.lock);
+  const label=x=>x.dataset.hint==="2"?"Ver solución":`Pista ${+x.dataset.hint+1}`;
+  if(!b.classList.contains("arm")){document.querySelectorAll("[data-hint].arm").forEach(x=>{x.classList.remove("arm");x.textContent=label(x);});
+    b.classList.add("arm");b.textContent=k<2?"¿Seguro? Pulsa otra vez":"¿Ver la solución?";clearTimeout(armTimer);
+    armTimer=setTimeout(()=>{b.classList.remove("arm");b.textContent=label(b);},3500);return;}
+  clearTimeout(armTimer);S.hints[l.id]=Math.max(S.hints[l.id]||0,k+1);save();renderLocks();$("#hintCount").textContent=totalHints();
+}
+function openModal(eyebrow,title,body,btn){$("#modalEyebrow").textContent=eyebrow;$("#modalTitle").textContent=title;$("#modalBody").innerHTML=body;$("#modalBtn").textContent=btn||"Seguir";$("#modal").hidden=false;$("#modalBtn").focus();}
+function closeModal(){$("#modal").hidden=true;const v=$("#exp-h");if(v&&window.innerWidth<=920)v.scrollIntoView({behavior:"smooth"});}
+
+function bindFold(){
+  document.querySelectorAll("#viewer [data-mark]").forEach(g=>{
+    const go=()=>{const i=+g.dataset.mark;if(S.sel===null)S.sel=i;else if(S.sel===i)S.sel=null;else{S.fold=[Math.min(S.sel,i),Math.max(S.sel,i)];S.sel=null;}save();renderDoc();const m=document.querySelector(`#viewer [data-mark="${i}"]`);if(m)m.focus();};
+    g.addEventListener("click",go);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+  });
+  const u=$("#unfold");if(u)u.addEventListener("click",()=>{S.fold=null;S.sel=null;save();renderDoc();});
+}
+function bindJig(){
+  const svg=document.querySelector("#viewer .jig");if(!svg)return;
+  const cw=JIG.W/3,ch=JIG.H/3;let drag=null;
+  const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());};
+  const clamp=(k,x,y)=>{const pc=PIECES[k];return[Math.max(-pc.j*cw-12,Math.min(JIG.VW-(pc.j+1)*cw+12,x)),Math.max(-pc.i*ch-12,Math.min(JIG.VH-(pc.i+1)*ch+12,y))];};
+  const place=(k,g)=>{g.setAttribute("transform",`translate(${S.pieces[k][0]} ${S.pieces[k][1]})`);};
+  const snap=k=>{const q=S.pieces[k];if(Math.abs(q[0]-JIG.board[0])<5&&Math.abs(q[1]-JIG.board[1])<5)S.pieces[k]=[JIG.board[0],JIG.board[1]];};
+  const status=()=>{const done=PIECES.every((_,k)=>pieceOK(k)),m=$("#jigMsg");m.textContent=done?"Todos los trozos encajan.":`${PIECES.filter((_,k)=>pieceOK(k)).length} de 9 trozos en su sitio.`;m.className=done?"jig-ok":"";};
+  svg.addEventListener("pointerdown",e=>{const g=e.target.closest(".piece");if(!g)return;e.preventDefault();const k=+g.dataset.k,p=toSvg(e);
+    drag={k,g,ox:p.x-S.pieces[k][0],oy:p.y-S.pieces[k][1],id:e.pointerId};g.parentNode.appendChild(g);try{svg.setPointerCapture(e.pointerId);}catch(_){}});
+  svg.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const p=toSvg(e);S.pieces[drag.k]=clamp(drag.k,+(p.x-drag.ox).toFixed(1),+(p.y-drag.oy).toFixed(1));place(drag.k,drag.g);});
+  const end=()=>{if(!drag)return;snap(drag.k);place(drag.k,drag.g);drag=null;save();status();};
+  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+  svg.querySelectorAll(".piece").forEach(g=>g.addEventListener("keydown",e=>{const m={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(!m)return;e.preventDefault();const k=+g.dataset.k;
+    S.pieces[k]=clamp(k,S.pieces[k][0]+m[0],S.pieces[k][1]+m[1]);snap(k);place(k,g);save();status();}));
+  $("#jigReset").addEventListener("click",()=>{S.pieces=initPieces();save();renderDoc();});
+}
+
+/* ================= DOSIER IMPRIMIBLE ================= */
+function buildPrint(){
+  let h=`<section class="p-page"><div class="p-cover"><p style="letter-spacing:.2em;text-transform:uppercase;font-size:10pt">Escape room de mesa · Caso nº 2</p><div class="n" style="font-size:40pt">El jarabe<br>número siete</div>
+<p style="margin-top:8mm">1–4 jugadores · 60 minutos · a partir de 12 años</p>
+<p>Imprimid a una sola cara y, si podéis, en color. Separad las hojas por sobres y guardad cada grupo en un sobre o una carpeta. Comprobad los códigos y pedid pistas en la sala de investigación, abriendo el archivo del juego en el móvil o el ordenador.</p>
+<p>Necesitaréis tijeras, lápiz y papel para hacer cuentas.</p></div></section>`;
+  SOBRES.forEach((name,i)=>{
+    h+=`<section class="p-page"><div class="p-cover"><div class="n">${i}</div><h2>Sobre ${i}</h2><p>${name}.</p>${i?`<p class="warn">No lo abráis hasta que la sala lo indique</p>`:""}</div></section>`;
+    DOCS.filter(d=>d.sobre===i).forEach(d=>{h+=`<section class="p-page"><p class="p-doc-title">Sobre ${i} · ${d.title}</p>${d.render("print")}</section>`;});
+  });
+  $("#print-dossier").innerHTML=h;
+}
+
+/* ================= ARRANQUE ================= */
+function boot(data){
+  if(data&&data.S)S=Object.assign(fresh(),data.S);else load();
+  if(!unlockedDocs().some(d=>d.id===S.doc))S.doc="julian";
+  if(!S.seen.includes(S.doc))S.seen.push(S.doc);
+  $("#howto").open=!S.started;
+  renderAll();buildPrint();
+  $("#docTabs").addEventListener("click",e=>{const b=e.target.closest("[data-doc]");if(!b)return;S.doc=b.dataset.doc;if(!S.seen.includes(S.doc))S.seen.push(S.doc);save();renderTabs();renderDoc();});
+  $("#startBtn").addEventListener("click",start);
+  let armReset=null;
+  $("#resetBtn").addEventListener("click",e=>{const b=e.currentTarget;if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="¿Borrar la partida?";armReset=setTimeout(()=>{b.classList.remove("arm");b.textContent="Reiniciar";},3500);return;}
+    clearTimeout(armReset);b.classList.remove("arm");b.textContent="Reiniciar";S=fresh();save();$("#howto").open=true;renderAll();});
+  $("#modalBtn").addEventListener("click",()=>{closeModal();if(!S.seen.includes(S.doc))S.seen.push(S.doc);save();renderTabs();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeModal();});
+  let inFrame=true;try{inFrame=window.self!==window.top;}catch(e){}
+  if(!inFrame){$("#printBtn").hidden=false;$("#printBtn").addEventListener("click",()=>window.print());}
+  setInterval(tick,1000);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+})();
+</script>

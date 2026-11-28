@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El faro de Punta Sombra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Caveat:wght@400;600;700&family=Cinzel:wght@500;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: la mesa del investigador de noche. Expediente a la izquierda, sala de candados a la derecha; en móvil, uno debajo de otro. Un solo tema oscuro, a propósito. */
+:root{
+  --night:#0b161d; --desk:#10222b; --panel:#152b35; --panel-2:#1b3542; --line:#294654;
+  --fg:#dbe5e6; --muted:#8ea4ac; --lamp:#f2b53d; --lamp-soft:rgba(242,181,61,.14);
+  --paper:#e4e3d8; --paper-2:#d5d4c6; --ink:#1d2a48; --sepia:#5b4631; --pencil:#4a4e52; --stamp:#a3432c;
+  --ok:#82cfa1; --bad:#ee8576;
+  --f-display:"Bodoni Moda","Didot",Georgia,serif;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-type:"Courier Prime","Courier New",Courier,monospace;
+  --f-hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --f-plaque:"Cinzel","Trajan Pro",Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--night)}
+body{background:var(--night);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto}
+
+/* ---------- Cabecera ---------- */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:end;padding-block:28px 18px}
+.hero svg{width:92px;height:auto;display:block}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.hero h1{font-family:var(--f-display);font-weight:600;font-size:clamp(34px,6vw,62px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.hero h1 em{font-style:italic;font-weight:400;color:var(--lamp)}
+.hero .meta{margin:10px 0 0;color:var(--muted);font-size:14px}
+.hero .meta b{color:var(--fg);font-weight:500}
+.lamp,.beam{opacity:0;animation:flash 15s linear infinite}
+@keyframes flash{0%{opacity:0}.6%{opacity:1}2.2%{opacity:1}2.8%{opacity:0}7%{opacity:0}7.6%{opacity:1}9.2%{opacity:1}9.8%{opacity:0}14%{opacity:0}14.6%{opacity:1}16.2%{opacity:1}16.8%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.lamp{animation:none;opacity:.8}.beam{animation:none;opacity:.25}}
+
+/* ---------- Barra de estado ---------- */
+.statusbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--night);border-block:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:10px;margin-bottom:22px}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-variant-numeric:tabular-nums;font-size:20px;font-weight:600}
+.stat b.warn{color:var(--lamp)}
+.pips{display:flex;gap:6px}
+.pip{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line)}
+.pip.on{background:var(--lamp);border-color:var(--lamp);box-shadow:0 0 10px var(--lamp-soft)}
+.pip.now{border-color:var(--lamp)}
+.bar-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--lamp);border-color:var(--lamp);color:#1a1405}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- Disposición ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:26px;align-items:start}
+.layout>*{min-width:0}
+.section-h{font-family:var(--f-display);font-weight:600;font-size:24px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
+.section-h span{font-family:var(--f-ui);font-size:13px;font-weight:400;color:var(--muted)}
+@media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Expediente ---------- */
+.doc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:0;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px 7px;cursor:pointer;line-height:1.25}
+.chip small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.chip span{font-size:14px;font-weight:500}
+.chip[aria-selected="true"]{border-color:var(--lamp);background:var(--panel-2)}
+.chip .new{position:absolute;top:-6px;right:-6px;background:var(--lamp);color:#1a1405;font-size:10px;font-weight:600;border-radius:99px;padding:1px 6px;letter-spacing:.04em}
+.viewer{background:var(--desk);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,34px);min-height:420px;display:flex;justify-content:center}
+.viewer>.doc{width:100%;max-width:760px;min-width:0}
+.doc-note{color:var(--muted);font-size:13px;margin:12px 2px 0;text-align:center}
+
+/* Papeles */
+.paper{background:var(--paper);color:var(--ink);border-radius:3px;padding:clamp(20px,4vw,44px);box-shadow:0 1px 0 rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.35);
+  background-image:radial-gradient(circle at 18% 12%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 85% 90%,rgba(120,110,80,.10),transparent 45%)}
+.hand{font-family:var(--f-hand);font-size:clamp(21px,2.4vw,25px);line-height:1.35}
+.hand p{margin:0 0 .7em}
+.hand.sepia{color:var(--sepia)}
+.hand .sign{text-align:right;margin-top:1em}
+.typed{font-family:var(--f-type)}
+.tag{display:inline-block;font-family:var(--f-ui);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--stamp);border:1.5px solid var(--stamp);padding:2px 8px;border-radius:3px;transform:rotate(-2deg);margin-bottom:16px}
+
+/* Placa */
+.photo{margin:0;background:#f4f3ee;padding:14px 14px 0;border-radius:2px;box-shadow:0 14px 34px rgba(0,0,0,.4);max-width:560px;margin-inline:auto;transform:rotate(-1deg)}
+.plaque{background:linear-gradient(150deg,#77613a,#4a3b22 55%,#3a2e1b);color:#e3cc94;font-family:var(--f-plaque);text-align:center;padding:34px 22px;border-radius:4px;
+  box-shadow:inset 0 0 0 6px #5c4a2b,inset 0 0 0 8px #8a7346,inset 0 2px 18px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(0,0,0,.6),0 -1px 0 rgba(255,240,200,.25);letter-spacing:.08em}
+.plaque .pl-top{font-size:14px;font-weight:500}
+.plaque .pl-name{font-size:clamp(26px,5vw,38px);font-weight:700;line-height:1.1;margin:4px 0 14px}
+.plaque .pl-rule{height:2px;width:60%;margin:0 auto 14px;background:#a88d56;box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.plaque .pl-line{font-size:clamp(13px,2.2vw,16px);font-weight:500;margin:6px 0}
+.plaque .pl-char{margin-top:16px;font-family:var(--f-display);font-size:clamp(18px,3.2vw,23px);font-weight:700;letter-spacing:.1em}
+.photo figcaption{font-family:var(--f-hand);color:#444;font-size:20px;padding:10px 4px 12px;text-align:center}
+
+/* Libro del faro */
+.logbook{padding-inline:clamp(14px,3vw,34px)}
+.logbook h3{font-family:var(--f-display);font-weight:600;text-align:center;font-size:22px;margin:0;letter-spacing:.04em}
+.logbook .sub{text-align:center;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--sepia);margin:2px 0 18px}
+.log{width:100%;border-collapse:collapse;font-size:14px}
+.log th{font-family:var(--f-ui);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--sepia);border-bottom:1.5px solid var(--sepia);padding:4px 6px}
+.log td{border-bottom:1px solid rgba(29,42,72,.22);padding:6px 6px;vertical-align:top}
+.log td.h{font-family:var(--f-hand);font-size:22px;line-height:1.25;color:var(--ink)}
+.log td.n{font-family:var(--f-hand);font-size:22px;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.morse{display:block;font-family:var(--f-type);font-weight:700;font-size:clamp(15px,2.3vw,19px);letter-spacing:.1em;margin:6px 0 2px;color:var(--ink);line-height:1.7}
+.morse i{font-style:normal;display:inline-block;white-space:nowrap;margin-right:1.1em}
+.morse i.sep{color:var(--stamp)}
+.log-wrap{overflow-x:auto}
+
+/* Cartilla */
+.cartilla h3{font-family:var(--f-display);font-size:22px;margin:0 0 4px;font-weight:600}
+.cartilla h4{font-family:var(--f-ui);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sepia);margin:22px 0 10px;border-bottom:1px solid rgba(91,70,49,.35);padding-bottom:4px}
+.morse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px 14px;font-family:var(--f-type);font-size:15px}
+.morse-grid div{display:flex;gap:10px;align-items:baseline}
+.morse-grid b{width:14px}
+.morse-grid span{font-weight:700;letter-spacing:.1em}
+.flag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px 10px}
+.flag-grid figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--f-type);font-weight:700;font-size:14px}
+.flag-grid svg{width:54px;height:36px}
+.lights{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}
+.lights dt{font-family:var(--f-type);font-weight:700}
+.lights dd{margin:0}
+
+/* Nota cifrada */
+.cipher-text{font-family:var(--f-type);font-weight:700;font-size:clamp(18px,3vw,24px);letter-spacing:.14em;word-spacing:.35em;line-height:1.7;margin:.6em 0;color:var(--ink);overflow-wrap:anywhere}
+.small-note{max-width:560px;margin-inline:auto;transform:rotate(.6deg)}
+
+/* Disco de cifrar */
+.wheel-box{display:flex;flex-direction:column;align-items:center;gap:14px}
+.wheel-box svg{width:min(100%,380px);height:auto}
+.wheel-inner{transition:transform .35s ease;transform-box:view-box;transform-origin:50% 50%}
+@media (prefers-reduced-motion:reduce){.wheel-inner{transition:none}}
+.wheel-ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;font-family:var(--f-ui);color:var(--ink)}
+.wheel-ctl .btn{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:48px}
+.wheel-read{font-family:var(--f-type);font-size:18px;font-weight:700;min-width:150px;text-align:center}
+
+/* Carta a máquina y plantilla */
+.typed-grid{display:grid;grid-template-columns:repeat(30,var(--cw));grid-auto-rows:var(--ch);font-family:var(--f-type);font-size:calc(var(--cw) * 1.02);color:#1f1f22;position:relative}
+.typed-grid span{display:block;text-align:center;line-height:var(--ch)}
+.typed-sheet{display:flex;justify-content:center;overflow-x:auto}
+.grille-stage{position:relative;margin-inline:auto;touch-action:none}
+.grille{position:absolute;left:-10px;top:-10px;cursor:grab;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));touch-action:none;user-select:none}
+.grille svg{display:block}
+.grille.dragging{cursor:grabbing}
+.grille.aligned{outline:2px solid var(--lamp);outline-offset:1px}
+.grille-ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.grille-ctl .btn{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grille-msg{font-family:var(--f-ui);font-size:14px;color:var(--ink);text-align:center;margin:8px 0 0;min-height:1.5em}
+
+/* Carta náutica */
+.chart-scroll{overflow-x:auto;margin-inline:-6px;padding-inline:6px}
+.chart-scroll svg{display:block;width:100%;min-width:560px;height:auto}
+.chart svg .cell{fill:transparent;cursor:pointer}
+.chart svg .cell:hover{fill:rgba(74,78,82,.12)}
+.chart svg .cell.marked{fill:rgba(74,78,82,.32)}
+
+/* Cueva */
+.cave svg{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.cave p{color:var(--muted);font-size:14px;text-align:center;margin:12px 0 0}
+
+/* Prensa */
+.press{font-family:var(--f-display);color:#1b1b1b;background:#e2dfd3}
+.press .mast{text-align:center;border-bottom:3px double #1b1b1b;padding-bottom:6px;margin-bottom:10px}
+.press .mast b{display:block;font-size:clamp(26px,5vw,40px);font-weight:700;letter-spacing:.02em}
+.press .mast small{font-family:var(--f-ui);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.press h3{font-size:clamp(20px,3.4vw,28px);line-height:1.1;margin:10px 0 6px;text-wrap:balance}
+.press .lede{font-style:italic;margin:0 0 10px;font-size:16px}
+.press .cols{columns:2 220px;column-gap:24px;font-size:15px;line-height:1.5;text-align:justify;hyphens:auto}
+.press .cols p{margin:0 0 .7em}
+
+/* ---------- Sala de investigación ---------- */
+.sala{position:sticky;top:calc(env(safe-area-inset-top,0px) + 78px);max-height:calc(100vh - 96px);overflow:auto;padding-right:4px}
+@media (max-width:920px){.sala{position:static;max-height:none;overflow:visible}}
+.howto{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:14px}
+.howto summary{cursor:pointer;font-weight:600}
+.howto ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.howto li{margin:3px 0}
+.howto li b{color:var(--fg);font-weight:500}
+.locks{display:flex;flex-direction:column;gap:12px}
+.lock{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.lock.current{border-color:var(--lamp);box-shadow:0 0 0 3px var(--lamp-soft)}
+.lock.done{background:transparent}
+.lock-h{display:flex;align-items:center;gap:12px}
+.lock-n{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:15px;border:1.5px solid var(--line);color:var(--muted)}
+.lock.current .lock-n{border-color:var(--lamp);color:var(--lamp)}
+.lock.done .lock-n{background:var(--ok);border-color:var(--ok);color:#0b161d}
+.lock-t{min-width:0;flex:1}
+.lock-t b{display:block;font-size:15.5px;font-weight:600}
+.lock-t small{color:var(--muted);font-size:13px}
+.lock-ans{flex:none;white-space:nowrap;margin-left:auto;font-family:var(--f-type);font-weight:700;color:var(--ok);letter-spacing:.08em;font-size:14px;text-align:right}
+.lock p.where{margin:10px 0 12px;color:var(--muted);font-size:14px}
+.try{display:flex;gap:8px}
+.try input{flex:1;min-width:0;background:var(--night);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-type);font-weight:700;font-size:20px;letter-spacing:.22em;text-transform:uppercase;color:var(--fg)}
+.try input:focus{border-color:var(--lamp);outline:none}
+.try input.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.try input.shake{animation:none}}
+.fb{min-height:1.4em;margin:8px 0 0;font-size:14px}
+.fb.bad{color:var(--bad)}
+.fb.ok{color:var(--ok)}
+.hints{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.hints .btn{font-size:13px;padding:6px 10px}
+.hints .btn.arm{border-color:var(--lamp);color:var(--lamp)}
+.hint-list{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.hint-list li{background:var(--night);border-left:3px solid var(--lamp);padding:8px 10px;border-radius:0 6px 6px 0;font-size:14px}
+.hint-list li b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lamp);font-weight:600}
+.hint-list li.sol{border-left-color:var(--bad)}
+.hint-list li.sol b{color:var(--bad)}
+.remaining{color:var(--muted);font-size:13px;text-align:center;margin:4px 0 0}
+.final{background:var(--panel-2);border:1px solid var(--lamp);border-radius:10px;padding:16px}
+.final h3{font-family:var(--f-display);margin:0 0 6px;font-size:22px}
+.final dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0}
+.final dt{color:var(--muted)}
+.final dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,10,14,.78);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal-card{background:var(--panel);border:1px solid var(--lamp);border-radius:14px;max-width:560px;width:100%;padding:24px 24px 20px;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-card .eyebrow{color:var(--lamp)}
+.modal-card h2{font-family:var(--f-display);font-weight:600;font-size:28px;margin:0 0 10px;line-height:1.1;text-wrap:balance}
+.modal-card p{margin:0 0 .8em;font-size:15.5px}
+.modal-card .sobre{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.modal-card .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+/* ---------- Impresión ---------- */
+#print-dossier{display:none}
+.print-only{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff !important;color:#000;padding:0}
+  body::before{display:none}
+  .hero,.statusbar,main,.modal{display:none !important}
+  #print-dossier{display:block}
+  .print-only{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p-page{break-before:page;page-break-before:always}
+  .p-page:first-child{break-before:auto;page-break-before:auto}
+  .paper,.photo{box-shadow:none !important;transform:none !important}
+  .paper{border:1px solid #bbb}
+  .p-cover{height:262mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:2px dashed #777;border-radius:4mm;padding:16mm;color:#111}
+  .p-cover .n{font-family:var(--f-display);font-size:64pt;font-weight:700;line-height:1}
+  .p-cover h2{font-family:var(--f-display);font-size:24pt;margin:6mm 0 4mm}
+  .p-cover p{font-family:var(--f-ui);font-size:11pt;max-width:130mm;margin:0 0 3mm}
+  .p-cover .warn{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:10pt;color:#a3432c;border:1.5px solid #a3432c;padding:2mm 4mm;margin-top:6mm}
+  .p-doc-title{font-family:var(--f-ui);font-size:9pt;letter-spacing:.14em;text-transform:uppercase;color:#555;margin:0 0 4mm}
+  .chart-scroll svg{min-width:0}
+  .typed-grid{--cw:5mm;--ch:7mm;font-size:11pt;outline:.25mm dashed #888;outline-offset:0;margin:0 auto}
+  .wheel-print{display:flex;flex-direction:column;align-items:center;gap:6mm}
+  .viewer{display:none}
+}
+.grille-print{margin:8mm auto 0}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <svg viewBox="0 0 120 170" aria-hidden="true">
+      <polygon class="beam" points="60,38 0,8 0,58" fill="rgba(242,181,61,.28)"/>
+      <polygon class="beam" points="60,38 120,8 120,58" fill="rgba(242,181,61,.28)"/>
+      <rect x="49" y="28" width="22" height="18" rx="2" fill="#1c3340" stroke="#8ea4ac" stroke-width="1.5"/>
+      <circle class="lamp" cx="60" cy="37" r="7" fill="#f2b53d"/>
+      <path d="M45 28 L60 16 L75 28 Z" fill="#8ea4ac"/>
+      <rect x="44" y="46" width="32" height="5" fill="#8ea4ac"/>
+      <path d="M48 51 L72 51 L80 150 L40 150 Z" fill="#dbe5e6"/>
+      <path d="M46.6 70 L73.4 70 L74.8 86 L45.2 86 Z M44.3 104 L75.7 104 L77.1 120 L42.9 120 Z" fill="#294654"/>
+      <path d="M20 150 Q40 140 60 146 Q84 138 104 150 L114 170 L6 170 Z" fill="#1b3542"/>
+    </svg>
+    <div>
+      <p class="eyebrow">Escape room de mesa · Caso nº 1</p>
+      <h1>El faro de <em>Punta Sombra</em></h1>
+      <p class="meta"><b>1–4 jugadores</b> · <b>60 minutos</b> · a partir de 12 años · en pantalla o impreso</p>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="stat"><small>Tiempo</small><b id="clock">00:00</b></div>
+    <div class="stat"><small>Pistas</small><b id="hintCount">0</b></div>
+    <div class="stat"><small>Candados</small><div class="pips" id="pips"></div></div>
+    <div class="bar-actions">
+      <button class="btn primary" id="startBtn">Empezar el caso</button>
+      <button class="btn" id="printBtn" hidden>Imprimir expediente</button>
+      <button class="btn ghost" id="resetBtn">Reiniciar</button>
+    </div>
+  </div>
+
+  <main class="layout">
+    <section aria-labelledby="exp-h">
+      <h2 class="section-h" id="exp-h">Expediente <span id="docCount"></span></h2>
+      <div class="doc-tabs" id="docTabs" role="tablist" aria-label="Documentos"></div>
+      <div class="viewer" id="viewer" role="tabpanel"></div>
+    </section>
+    <aside class="sala" aria-labelledby="sala-h">
+      <h2 class="section-h" id="sala-h">Sala de investigación</h2>
+      <details class="howto" id="howto" open>
+        <summary>Cómo se juega</summary>
+        <ul>
+          <li><b>Leed el expediente.</b> Cada documento esconde parte de un código.</li>
+          <li><b>Probad los códigos aquí.</b> Cada candado abierto os da documentos nuevos.</li>
+          <li><b>Cruzad información.</b> Casi ningún código sale de un solo papel.</li>
+          <li><b>Pistas:</b> dos por candado y la solución. Solo cuentan si las abrís.</li>
+          <li>Papel y lápiz ayudan. Si jugáis con el expediente impreso, abrid cada sobre solo cuando la sala lo diga.</li>
+        </ul>
+      </details>
+      <div class="locks" id="locks"></div>
+    </aside>
+  </main>
+</div>
+
+<div id="print-dossier" aria-hidden="true"></div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <p class="eyebrow" id="modalEyebrow"></p>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div class="row"><button class="btn primary" id="modalBtn">Seguir</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const STORE='punta-sombra-v1';
+let UID=0;
+const uid=p=>p+(++UID);
+
+/* ================= DATOS DEL CASO ================= */
+const LETTER=["Punta Sombra, agosto de 1957","","Querida Lucía:","","Ya se acabó el verano y el","faro se ha quedado muy callado","sin ti. Las gaviotas preguntan","por la niña de las trenzas y","yo les digo que vuelves en","Navidad. Esta semana he","limpiado la lente, he pintado","el bote de azul y he empezado","a preparar el juego de este","año, que será el más difícil","de todos. No te cuento nada","más, que luego te lo adivinas.","","Cuida de tu madre, estudia","mucho y no pierdas esta carta:","algún día le harán falta","diecisiete agujeros.","","Un abrazo grande de tu abuelo,","Tomás"].map(l=>l.padEnd(30," "));
+const HOLES=[[4,13],[5,15],[5,23],[8,3],[9,1],[9,2],[11,19],[12,23],[14,7],[14,13],[14,17],[14,23],[15,19],[18,0],[22,4],[22,5],[22,26]];
+const HOLESET=new Set(HOLES.map(([r,c])=>r*30+c));
+const GCOLS=30, GROWS=LETTER.length;
+const CIPHER="OD FDMD GH KHUUDPLHQWDV VH DEUH FRQ OD KRUD HQ TXH HO IDUR GHMR GH JLUDU";
+const MORSE={A:"•—",B:"—•••",C:"—•—•",D:"—••",E:"•",F:"••—•",G:"——•",H:"••••",I:"••",J:"•———",K:"—•—",L:"•—••",M:"——",N:"—•",O:"———",P:"•——•",Q:"——•—",R:"•—•",S:"•••",T:"—",U:"••—",V:"•••—",W:"•——",X:"—••—",Y:"—•——",Z:"——••"};
+const AB="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+const LOCKS=[
+ {id:"puerta",title:"Puerta de la torre",kind:"Candado de 4 números",len:4,num:true,
+  where:"Lucía dice que la puerta tiene la misma edad que el faro.",
+  answers:["1884"],
+  nudges:{"MDCCCLXXXIV":"El candado solo tiene ruedas de números.","1957":"Ese es el año en que desapareció Tomás. La puerta es más vieja."},
+  hints:["Buscad en qué año se construyó el faro. Está en la placa de la entrada.","La placa usa números romanos: M = 1000, D = 500, C = 100, L = 50, X = 10, V = 5, I = 1. Si una letra menor va delante de una mayor, se resta (IV = 4)."],
+  solution:"MDCCCLXXXIV = 1000 + 500 + 300 + 50 + 30 + 4 = 1884.",
+  story:{t:"La puerta cede",p:["El candado se abre con un chasquido oxidado. Dentro huele a salitre y a petróleo de lámpara.","En la sala de guardia, sobre la mesa, sigue abierto el libro del faro por la última página escrita. En la pared, enmarcada, la cartilla de señales del torrero."]}},
+ {id:"taquilla",title:"Taquilla de Tomás",kind:"Candado de 7 letras",len:7,
+  where:"Una taquilla metálica en la sala de guardia. El candado tiene siete ruedas de letras.",
+  answers:["ROSALIA"],
+  nudges:{"SOS":"SOS es la llamada de auxilio. Falta el nombre de quien la enviaba.","SOSROSALIA":"El candado tiene siete ruedas, no diez."},
+  hints:["La última entrada del libro dice con qué cerró Tomás la taquilla. Esos puntos y rayas son destellos de luz: la cartilla de señales sirve para leerlos.","Es código Morse. El primer grupo (••• ——— •••) es la llamada de auxilio más famosa. Después de la barra viene el nombre de quien la enviaba."],
+  solution:"••• ——— ••• / •—• ——— ••• •— •—•• •• •— se lee SOS / ROSALIA. Tomás cerró la taquilla con el nombre del barco: ROSALIA.",
+  story:{t:"Siete ruedas: R·O·S·A·L·I·A",p:["La taquilla se abre. Dentro cuelga el chaquetón de Tomás. En el bolsillo hay una nota doblada y un disco de cartón con letras.","En el estante, una carta escrita a máquina con un nombre en el sobre: «Para Lucía»."]}},
+ {id:"caja",title:"Caja de herramientas",kind:"Candado de 4 números",len:4,num:true,
+  where:"Una caja de hierro bajo la mesa del torrero. Tomás cambió la combinación esa misma noche.",
+  answers:["2317"],
+  nudges:{"2352":"Esa es la hora de los destellos. La nota habla de otro momento de la noche.","2355":"Esa es la hora en que cerró la taquilla. La nota habla de otro momento.","1805":"A esa hora se encendió el faro. La nota habla de otro momento.","3":"Ese número sirve para girar el disco, no para la caja."},
+  hints:["La nota indica cuántas posiciones girar el disco: «tantas como destellos da nuestro faro». La característica de la luz está en la placa, y la cartilla explica las abreviaturas.","GpD(3)B significa grupo de 3 destellos blancos. Girad el disco interior hasta que la D quede bajo la A. Buscad cada letra de la nota en el anillo interior y leed la que tiene encima."],
+  solution:"La nota dice: LA CAJA DE HERRAMIENTAS SE ABRE CON LA HORA EN QUE EL FARO DEJO DE GIRAR. En el libro: «23:17. Se detiene el giro». Código: 2317.",
+  story:{t:"La caja se abre",p:["Entre llaves inglesas, estopa y una lata de grasa hay una carta náutica de la costa, gastada en los pliegues, y una nota escrita a lápiz.","Es la ruta del juego de Lucía. Empieza en los Bajos de Corveira."]}},
+ {id:"destino",title:"Destino de la ruta",kind:"Nombre de un lugar de la carta",len:20,display:"COVA DO VENTO",
+  where:"Seguid la ruta de la nota a lápiz sobre la carta náutica y escribid el nombre del lugar donde termina.",
+  answers:["COVADOVENTO","LACOVADOVENTO","COVADELVIENTO"],
+  nudges:{"H5":"Esa es la casilla. Escribid el nombre del lugar.","FURNANEGRA":"La ruta no termina ahí. Revisad la dirección de cada viento en la rosa.","CALAESCURA":"La ruta no termina ahí. Revisad la dirección de cada viento en la rosa.","PRAIADOLUME":"La ruta no termina ahí. Revisad la dirección de cada viento en la rosa.","PORTODASGAIVOTAS":"La ruta no termina ahí. Revisad la dirección de cada viento en la rosa.","FARODEPUNTASOMBRA":"La ruta sale de los Bajos y no vuelve al faro."},
+  hints:["La nota usa nombres de vientos. La rosa de los vientos de la carta dice a qué dirección corresponde cada uno. Cada número es una casilla.","Siroco es el sureste (una casilla en diagonal hacia abajo y a la derecha), Mediodía es el sur, Levante el este y Gregal el noreste. Empezad en los Bajos de Corveira, casilla B2."],
+  solution:"B2 → C3 → D4 → E5 (3 a Siroco) → E6 (1 a Mediodía) → F6 → G6 (2 a Levante) → H5 (1 a Gregal): la Cova do Vento.",
+  story:{t:"La Cova do Vento",p:["A la cueva solo se entra con marea baja. Bajáis por el sendero del acantilado, con la roca todavía húmeda.","Al fondo, en una pared que el mar no alcanza, alguien pintó cinco banderas con pintura de barco. Debajo, una flecha que apunta hacia arriba, hacia el faro."]}},
+ {id:"pared",title:"Pared de la cueva",kind:"Palabra de 5 letras",len:5,
+  where:"¿Qué palabra forman las cinco banderas pintadas en la roca?",
+  answers:["LENTE"],
+  nudges:{"LUCIA":"Esa palabra servirá más adelante, pero las banderas dicen otra cosa.","FARO":"Las banderas son cinco."},
+  hints:["Cada bandera es una letra. La cartilla de señales del faro tiene todas las banderas del Código Internacional.","La primera, amarilla y negra a cuartos, es la L. La segunda, azul arriba y roja abajo, es la E. La cuarta, de tres franjas verticales, es la T."],
+  solution:"L · E · N · T · E = LENTE. El último escondite está bajo la lente, arriba del todo.",
+  story:{t:"Bajo la lente",p:["Subís los 112 escalones hasta la linterna. Bajo la gran lente de cristal, envuelto en una lona, hay un cofre de hierro con un candado de cinco letras.","Pegada a la tapa, una cartulina con diecisiete agujeros."]}},
+ {id:"cofre",title:"Cofre de hierro",kind:"Candado de 5 letras",len:5,
+  where:"El cofre de la linterna. Es el final del juego de Tomás.",
+  answers:["LUCIA"],
+  nudges:{"LACLAVEESTUNOMBRE":"Eso es lo que dice la plantilla. Ahora falta saber de quién es el nombre.","TOMAS":"Tomás no habla de su propio nombre. ¿A quién va dirigida la carta?","LENTE":"Esa palabra ya os trajo hasta aquí."},
+  hints:["La cartulina perforada se coloca encima de otra hoja escrita a máquina. Solo hay una con letras en una cuadrícula igual.","Poned la plantilla sobre la carta de Tomás a Lucía, con los bordes alineados, y leed las letras que asoman por los agujeros, de izquierda a derecha y de arriba abajo."],
+  solution:"Por los agujeros asoma LA CLAVE ES TU NOMBRE. La carta va dirigida a Lucía: LUCIA.",
+  story:null}
+];
+
+const DOCS=[
+ {id:"lucia",sobre:0,kind:"Carta",title:"Carta de Lucía",render:docLucia},
+ {id:"placa",sobre:0,kind:"Fotografía",title:"Placa de la entrada",render:docPlaca},
+ {id:"libro",sobre:1,kind:"Registro",title:"Libro del faro",render:docLibro},
+ {id:"cartilla",sobre:1,kind:"Lámina",title:"Cartilla de señales",render:docCartilla},
+ {id:"cifrada",sobre:2,kind:"Nota",title:"Nota del chaquetón",render:docCifrada},
+ {id:"disco",sobre:2,kind:"Recortable",title:"Disco de cifrar",render:docDisco},
+ {id:"carta",sobre:2,kind:"Carta",title:"Carta a Lucía",render:docCarta},
+ {id:"nautica",sobre:3,kind:"Mapa",title:"Carta náutica",render:docNautica},
+ {id:"ruta",sobre:3,kind:"Nota",title:"Nota a lápiz",render:docRuta},
+ {id:"cueva",sobre:4,kind:"Fotografía",title:"Pared de la cueva",render:docCueva},
+ {id:"plantilla",sobre:5,kind:"Recortable",title:"Plantilla perforada",render:docPlantilla},
+ {id:"ultima",sobre:6,kind:"Nota",title:"Lo que había en el cofre",render:docUltima},
+ {id:"recorte",sobre:6,kind:"Prensa",title:"Recorte de periódico",render:docRecorte}
+];
+const SOBRES=["Para empezar","Abrid al abrir la puerta de la torre","Abrid al abrir la taquilla","Abrid al abrir la caja de herramientas","Abrid al llegar a la cueva","Abrid al subir a la linterna","Abrid solo al abrir el cofre"];
+
+/* ================= ESTADO ================= */
+const fresh=()=>({started:false,running:false,startAt:0,elapsed:0,solved:0,hints:{},wrong:0,seen:["lucia","placa"],doc:"lucia",wheel:0,marks:[],gx:null,gy:null,finishedAt:null});
+let S=fresh();
+function load(){try{const r=localStorage.getItem(STORE);if(r){S=Object.assign(fresh(),JSON.parse(r));}}catch(e){}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+const elapsed=()=>S.running?S.elapsed+(Date.now()-S.startAt):S.elapsed;
+const fmt=ms=>{const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");};
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const totalHints=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
+const unlockedDocs=()=>DOCS.filter(d=>d.sobre<=S.solved);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+/* ================= BANDERAS ================= */
+function flagSVG(L,opts={}){
+  const Y="#f2c230",B="#1f4fa3",R="#c8312b",W="#fbfbf7",K="#141414";
+  const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const p=(pts,c)=>`<polygon points="${pts}" fill="${c}"/>`;
+  let b="",shape=`<rect x="0" y="0" width="60" height="40" fill="none" stroke="#2a2a2a" stroke-width=".8"/>`;
+  const swallow="0,0 60,0 46,20 60,40 0,40";
+  switch(L){
+    case"A":b=r(0,0,30,40,W)+p("30,0 60,0 46,20 60,40 30,40",B);shape=`<polygon points="${swallow}" fill="none" stroke="#2a2a2a" stroke-width=".8"/>`;break;
+    case"B":b=p(swallow,R);shape=`<polygon points="${swallow}" fill="none" stroke="#2a2a2a" stroke-width=".8"/>`;break;
+    case"C":b=r(0,0,60,8,B)+r(0,8,60,8,W)+r(0,16,60,8,R)+r(0,24,60,8,W)+r(0,32,60,8,B);break;
+    case"D":b=r(0,0,60,40,Y)+r(0,10,60,20,B);break;
+    case"E":b=r(0,0,60,20,B)+r(0,20,60,20,R);break;
+    case"F":b=r(0,0,60,40,W)+p("30,0 60,20 30,40 0,20",R);break;
+    case"G":for(let i=0;i<6;i++)b+=r(i*10,0,10,40,i%2?B:Y);break;
+    case"H":b=r(0,0,30,40,W)+r(30,0,30,40,R);break;
+    case"I":b=r(0,0,60,40,Y)+`<circle cx="30" cy="20" r="10" fill="${K}"/>`;break;
+    case"J":b=r(0,0,60,40,B)+r(0,13.33,60,13.34,W);break;
+    case"K":b=r(0,0,30,40,Y)+r(30,0,30,40,B);break;
+    case"L":b=r(0,0,30,20,Y)+r(30,0,30,20,K)+r(0,20,30,20,K)+r(30,20,30,20,Y);break;
+    case"M":b=r(0,0,60,40,B)+`<path d="M0 0 L60 40 M60 0 L0 40" stroke="${W}" stroke-width="8"/>`;break;
+    case"N":for(let i=0;i<4;i++)for(let j=0;j<4;j++)b+=r(j*15,i*10,15,10,(i+j)%2?W:B);break;
+    case"O":b=p("0,0 0,40 60,40",Y)+p("0,0 60,0 60,40",R);break;
+    case"P":b=r(0,0,60,40,B)+r(20,13.33,20,13.34,W);break;
+    case"Q":b=r(0,0,60,40,Y);break;
+    case"R":b=r(0,0,60,40,R)+r(25,0,10,40,Y)+r(0,15,60,10,Y);break;
+    case"S":b=r(0,0,60,40,W)+r(20,13.33,20,13.34,B);break;
+    case"T":b=r(0,0,20,40,R)+r(20,0,20,40,W)+r(40,0,20,40,B);break;
+    case"U":b=r(0,0,30,20,R)+r(30,0,30,20,W)+r(0,20,30,20,W)+r(30,20,30,20,R);break;
+    case"V":b=r(0,0,60,40,W)+`<path d="M0 0 L60 40 M60 0 L0 40" stroke="${R}" stroke-width="8"/>`;break;
+    case"W":b=r(0,0,60,40,B)+r(10,6.67,40,26.66,W)+r(20,13.33,20,13.34,R);break;
+    case"X":b=r(0,0,60,40,W)+r(25,0,10,40,B)+r(0,15,60,10,B);break;
+    case"Y":{const id=uid("fy");b=`<clipPath id="${id}"><rect width="60" height="40"/></clipPath><g clip-path="url(#${id})">`+r(0,0,60,40,Y);
+      for(let k=1;k<10;k+=2){const c1=k*.2,c2=(k+1)*.2;const pts=[[60*c1,0],[60*c2,0],[60*(c2-1),40],[60*(c1-1),40]].map(q=>q.join(",")).join(" ");b+=p(pts,R);}b+="</g>";break;}
+    case"Z":b=p("0,0 60,0 30,20",Y)+p("0,0 30,20 0,40",K)+p("0,40 30,20 60,40",R)+p("60,0 60,40 30,20",B);break;
+  }
+  return `<svg viewBox="-1 -1 62 42" ${opts.attrs||""} role="img" aria-label="Bandera ${L}">${b}${shape}</svg>`;
+}
+
+/* ================= DOCUMENTOS ================= */
+function docLucia(){return `<div class="paper hand sepia">
+<p style="text-align:right">Santiago, noviembre de 2026</p>
+<p>A quien abra este sobre:</p>
+<p>Me llamo Lucía Albor. Mi abuelo, Tomás Albor, fue torrero del faro de Punta Sombra durante treinta años. Cada verano me preparaba un juego: mensajes en clave, mapas, banderas… y al final siempre había un pequeño tesoro.</p>
+<p>La noche del 14 de noviembre de 1957, en mitad de un temporal, el faro dejó de girar y mi abuelo desapareció. En el pueblo dijeron que había abandonado su puesto. Yo tenía ocho años y no volví a entrar en el faro.</p>
+<p>Ahora el faro es mío. Estoy segura de que el abuelo dejó un último juego a medias, y yo ya no tengo vista ni paciencia para cifras. Os dejo la llave de la verja. La puerta de la torre tiene un candado de cuatro números; el abuelo siempre decía que la puerta tenía la misma edad que el faro.</p>
+<p>Terminad su juego, por favor. Quiero saber qué pasó aquella noche.</p>
+<p class="sign">Lucía</p></div>`;}
+
+function docPlaca(){return `<figure class="photo"><div class="plaque">
+<div class="pl-top">FARO DE</div><div class="pl-name">PUNTA SOMBRA</div><div class="pl-rule"></div>
+<div class="pl-line">CONSTRUIDO EN MDCCCLXXXIV</div>
+<div class="pl-line">ALTURA FOCAL 47 M · ALCANCE 21 MILLAS</div>
+<div class="pl-char">GpD(3)B 15s</div></div>
+<figcaption>La placa de bronce, junto a la verja. Foto de Lucía.</figcaption></figure>`;}
+
+function morseHTML(words){return `<span class="morse">${words.map(w=>w.split("").map(c=>`<i>${MORSE[c]}</i>`).join("")).join('<i class="sep">/</i>')}</span>`;}
+function docLibro(){
+  const rows=[["13-XI","18:02","Encendido. Viento del SO, fuerza 4. Sin novedad."],
+  ["14-XI","07:31","Apagado. Reviso el mecanismo de giro: a la corona dentada le falta poco para partirse. Pedir pieza a la Jefatura."],
+  ["14-XI","18:05","Encendido. Viento del NO, fuerza 8. Mar arbolada."],
+  ["14-XI","20:30","Barómetro en 978 y bajando. Limpio los cristales de la linterna."],
+  ["14-XI","22:10","Ramiro no puede subir a relevarme con este temporal. Sigo de guardia."],
+  ["14-XI","23:17","Se detiene el giro. La luz queda fija. Se ha partido la corona. Esta noche no tiene arreglo."],
+  ["14-XI","23:52","Destellos desde los Bajos de Corveira. Los anoto tal como llegan:"+morseHTML(["SOS","ROSALIA"])+""],
+  ["14-XI","23:55","Nadie llegará a tiempo. Cierro la taquilla con su nombre, para no olvidarlo."]];
+  return `<div class="paper logbook"><h3>Libro del faro</h3><p class="sub">Punta Sombra · noviembre de 1957</p>
+<div class="log-wrap"><table class="log"><thead><tr><th>Día</th><th>Hora</th><th>Observaciones</th></tr></thead><tbody>
+${rows.map(r=>`<tr><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="h">${r[2]}</td></tr>`).join("")}
+</tbody></table></div></div>`;}
+
+function docCartilla(){
+  return `<div class="paper cartilla"><h3>Cartilla de señales</h3><div style="font-size:13px;color:var(--sepia)">Servicio de Faros · copia para la sala de guardia</div>
+<h4>Código Morse</h4><div class="morse-grid">${AB.split("").map(c=>`<div><b>${c}</b><span>${MORSE[c]}</span></div>`).join("")}</div>
+<h4>Banderas del Código Internacional de Señales</h4><div class="flag-grid">${AB.split("").map(c=>`<figure>${flagSVG(c)}<figcaption>${c}</figcaption></figure>`).join("")}</div>
+<h4>Características de las luces</h4><dl class="lights">
+<dt>F</dt><dd>Luz fija</dd><dt>D</dt><dd>Destello</dd><dt>Oc</dt><dd>Ocultación</dd><dt>Iso</dt><dd>Isofase</dd>
+<dt>Gp</dt><dd>Grupo. GpD(2) = grupo de 2 destellos</dd><dt>B · R · V</dt><dd>Blanca · roja · verde</dd><dt>15s</dt><dd>Período: la secuencia se repite cada 15 segundos</dd></dl></div>`;}
+
+function docCifrada(){return `<div class="paper small-note"><div class="hand"><p>Lucía: gira el disco tantas letras como destellos da nuestro faro.</p></div>
+<p class="cipher-text">${CIPHER}</p><div class="hand"><p class="sign">— T.</p></div></div>`;}
+
+function wheelSVG(k,mode){
+  const cx=200,cy=200,step=360/26;
+  let outer="",inner="";
+  for(let i=0;i<26;i++){
+    const a=(i*step-90)*Math.PI/180;
+    const x1=cx+185*Math.cos(a),y1=cy+185*Math.sin(a);
+    outer+=`<text x="${(cx+163*Math.cos(a)).toFixed(1)}" y="${(cy+163*Math.sin(a)).toFixed(1)}" transform="rotate(${i*step} ${(cx+163*Math.cos(a)).toFixed(1)} ${(cy+163*Math.sin(a)).toFixed(1)})" text-anchor="middle" dominant-baseline="central" font-family="Courier Prime, Courier New, monospace" font-weight="700" font-size="22" fill="#1d2a48">${AB[i]}</text>`;
+    const b=((i+0.5)*step-90)*Math.PI/180;
+    outer+=`<line x1="${(cx+142*Math.cos(b)).toFixed(1)}" y1="${(cy+142*Math.sin(b)).toFixed(1)}" x2="${(cx+190*Math.cos(b)).toFixed(1)}" y2="${(cy+190*Math.sin(b)).toFixed(1)}" stroke="#1d2a48" stroke-width=".8" opacity=".5"/>`;
+    inner+=`<text x="${(cx+117*Math.cos(a)).toFixed(1)}" y="${(cy+117*Math.sin(a)).toFixed(1)}" transform="rotate(${i*step} ${(cx+117*Math.cos(a)).toFixed(1)} ${(cy+117*Math.sin(a)).toFixed(1)})" text-anchor="middle" dominant-baseline="central" font-family="Courier Prime, Courier New, monospace" font-weight="700" font-size="20" fill="#a3432c">${AB[i]}</text>`;
+    inner+=`<line x1="${(cx+98*Math.cos(b)).toFixed(1)}" y1="${(cy+98*Math.sin(b)).toFixed(1)}" x2="${(cx+139*Math.cos(b)).toFixed(1)}" y2="${(cy+139*Math.sin(b)).toFixed(1)}" stroke="#a3432c" stroke-width=".8" opacity=".45"/>`;
+  }
+  const innerDisc=`<circle cx="${cx}" cy="${cy}" r="140" fill="#ece6d3" stroke="#a3432c" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="96" fill="none" stroke="#a3432c" stroke-width="1"/>${inner}<text x="${cx}" y="${cy-30}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" letter-spacing="2" fill="#a3432c">CIFRADO</text><circle cx="${cx}" cy="${cy}" r="6" fill="#a3432c"/>`;
+  const outerDisc=`<circle cx="${cx}" cy="${cy}" r="196" fill="#e4e3d8" stroke="#1d2a48" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="142" fill="none" stroke="#1d2a48" stroke-width="1"/>${outer}`;
+  if(mode==="print"){
+    return `<div class="wheel-print"><svg viewBox="0 0 400 400" style="width:128mm;height:128mm">${outerDisc}<text x="200" y="250" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" letter-spacing="2" fill="#1d2a48">DISCO GRANDE · CLARO</text><circle cx="200" cy="200" r="3" fill="#1d2a48"/></svg>
+<svg viewBox="58 58 284 284" style="width:91mm;height:91mm">${innerDisc}</svg>
+<p style="font-family:var(--f-ui);font-size:10pt;text-align:center;max-width:150mm;margin:0">Recortad los dos discos por el borde. Poned el pequeño encima del grande y unidlos por el centro con un encuadernador. Las letras rojas son las de la nota; las azules, las de verdad.</p></div>`;
+  }
+  return `<svg viewBox="0 0 400 400" aria-label="Disco de cifrar">${outerDisc}<g class="wheel-inner" style="transform:rotate(${-k*step}deg)">${innerDisc}</g><path d="M200 4 l-7 -0 l7 12 l7 -12 z" fill="#f2b53d" stroke="#1d2a48" stroke-width="1"/></svg>`;
+}
+function docDisco(mode){
+  if(mode==="print")return `<div class="paper">${wheelSVG(0,"print")}</div>`;
+  return `<div class="paper"><div class="wheel-box">${wheelSVG(S.wheel,"screen")}
+<div class="wheel-ctl"><button class="btn" id="wl" aria-label="Girar a la izquierda">◀</button><div class="wheel-read" id="wread"></div><button class="btn" id="wr" aria-label="Girar a la derecha">▶</button></div>
+<p style="font-family:var(--f-ui);font-size:14px;color:var(--ink);text-align:center;margin:0;max-width:440px">Anillo interior rojo: letras de la nota. Anillo exterior azul: letras de verdad. Girad el disco y leed la letra azul que queda encima de cada letra roja.</p></div></div>`;}
+
+function typedGrid(){return `<div class="typed-grid">${LETTER.map(l=>l.split("").map(ch=>`<span>${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")).join("")}</div>`;}
+function docCarta(mode){
+  return `<div class="paper"><div class="typed-sheet" data-fit>${typedGrid()}</div>${mode==="print"?"":`<p style="font-family:var(--f-ui);font-size:13px;color:var(--sepia);text-align:center;margin:14px 0 0">Escrita a máquina. Estaba en el estante de la taquilla.</p>`}</div>`;}
+
+/* ---- Carta náutica ---- */
+function docNautica(mode){
+  const C=56,OX=34,OY=30,W=OX+C*10+16,H=OY+C*8+46;
+  const X=x=>OX+x*C, Yp=y=>OY+y*C;
+  const coast=[[6.3,-0.02],[6.1,.6],[5.4,1.1],[5.2,1.7],[4.5,2.2],[4.15,2.5],[4.3,2.9],[5.0,3.2],[5.3,3.7],[6.2,4.05],[7.1,4.2],[7.3,4.7],[7.8,5.1],[8.2,5.6],[8.0,6.25],[7.1,6.55],[6.3,6.75],[5.6,7.1],[4.6,7.3],[3.6,7.35],[3.1,7.7],[3.0,8.02]].map(([x,y])=>[X(x),Yp(y)]);
+  let d=`M${coast[0][0]},${coast[0][1]}`;
+  for(let i=0;i<coast.length-1;i++){const p0=coast[i-1]||coast[i],p1=coast[i],p2=coast[i+1],p3=coast[i+2]||p2;
+    d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;}
+  const land=d+` L${X(10)},${Yp(8)} L${X(10)},${Yp(0)} Z`;
+  const hatch=uid("h"),clip=uid("c");
+  let g="";
+  // celdas
+  let cells="";for(let r=0;r<8;r++)for(let c=0;c<10;c++){const id=AB[c]+(r+1);cells+=`<rect class="cell${S.marks.includes(id)?" marked":""}" data-cell="${id}" x="${X(c)}" y="${Yp(r)}" width="${C}" height="${C}"><title>${id}</title></rect>`;}
+  let grid="";for(let i=0;i<=10;i++)grid+=`<line x1="${X(i)}" y1="${Yp(0)}" x2="${X(i)}" y2="${Yp(8)}"/>`;for(let j=0;j<=8;j++)grid+=`<line x1="${X(0)}" y1="${Yp(j)}" x2="${X(10)}" y2="${Yp(j)}"/>`;
+  let labels="";for(let i=0;i<10;i++)labels+=`<text x="${X(i+.5)}" y="${OY-10}" text-anchor="middle">${AB[i]}</text>`;for(let j=0;j<8;j++)labels+=`<text x="${OX-12}" y="${Yp(j+.5)+5}" text-anchor="middle">${j+1}</text>`;
+  const sond=[[.5,.5,31],[2.6,.55,27],[3.6,1.4,19],[.7,2.6,24],[1.3,3.6,22],[3.3,2.6,14],[2.5,4.5,18],[4.2,4.3,11],[5.7,4.6,9],[6.5,5.25,7],[5.2,5.6,8],[3.6,5.8,12],[4.6,6.6,6],[6.9,5.9,5],[3.0,6.8,10],[.4,4.6,26],[4.4,.5,21],[2.2,3.2,16]];
+  const sondas=sond.map(([x,y,v])=>`<text x="${X(x)}" y="${Yp(y)}" text-anchor="middle" class="snd">${v}</text>`).join("");
+  // Bajos
+  let rocks="";[[1.3,1.35],[1.6,1.45],[1.45,1.7],[1.75,1.75],[1.2,1.65]].forEach(([x,y])=>{rocks+=`<path d="M${X(x)-4},${Yp(y)} h8 M${X(x)},${Yp(y)-4} v8" stroke="#1d2a48" stroke-width="1.6"/>`;});
+  rocks+=`<ellipse cx="${X(1.5)}" cy="${Yp(1.55)}" rx="${C*.45}" ry="${C*.38}" fill="none" stroke="#1d2a48" stroke-width="1" stroke-dasharray="2 3"/>`;
+  // rosa de los vientos
+  const rc=[X(2.0),Yp(6.35)],rr=C*.78;
+  const winds=[["TRAMONTANA",0],["GREGAL",45],["LEVANTE",90],["SIROCO",135],["MEDIODÍA",180],["LEBECHE",225],["PONIENTE",270],["MISTRAL",315]];
+  let rose=`<circle cx="${rc[0]}" cy="${rc[1]}" r="${rr}" fill="rgba(228,227,216,.55)" stroke="#1d2a48" stroke-width="1"/><circle cx="${rc[0]}" cy="${rc[1]}" r="${rr*.86}" fill="none" stroke="#1d2a48" stroke-width=".6"/>`;
+  winds.forEach(([n,a],i)=>{const t=(a-90)*Math.PI/180,len=i%2?rr*.62:rr*.95,w=i%2?5:8;
+    const tip=[rc[0]+len*Math.cos(t),rc[1]+len*Math.sin(t)],l=[rc[0]+w*Math.cos(t-Math.PI/2),rc[1]+w*Math.sin(t-Math.PI/2)],rt=[rc[0]+w*Math.cos(t+Math.PI/2),rc[1]+w*Math.sin(t+Math.PI/2)];
+    rose+=`<polygon points="${rc[0]},${rc[1]} ${l[0].toFixed(1)},${l[1].toFixed(1)} ${tip[0].toFixed(1)},${tip[1].toFixed(1)}" fill="#1d2a48"/><polygon points="${rc[0]},${rc[1]} ${rt[0].toFixed(1)},${rt[1].toFixed(1)} ${tip[0].toFixed(1)},${tip[1].toFixed(1)}" fill="#e4e3d8" stroke="#1d2a48" stroke-width=".7"/>`;
+    const lr=rr+14,lx=rc[0]+lr*Math.cos(t),ly=rc[1]+lr*Math.sin(t);
+    rose+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${Math.abs(Math.cos(t))<.2?"middle":(Math.cos(t)>0?"start":"end")}" class="wind">${n}</text>`;});
+  // lugares
+  const place=(x,y,name,anchor="start",dx=8,dy=4)=>`<circle cx="${X(x)}" cy="${Yp(y)}" r="3.2" fill="#1d2a48"/><text x="${X(x)+dx}" y="${Yp(y)+dy}" text-anchor="${anchor}" class="pl">${name}</text>`;
+  let places=place(6.5,.55,"Porto das Gaivotas","start",8,4)+place(5.6,3.72,"Furna Negra","start",8,-4)+place(7.5,4.75,"Cova do Vento","start",8,4)+place(6.6,6.95,"Cala Escura","start",8,6)+place(4.5,7.65,"Praia do Lume","middle",0,-8);
+  const fx=X(4.55),fy=Yp(2.55);
+  places+=`<path d="M${fx},${fy} C${fx-26},${fy-22} ${fx-40},${fy-4} ${fx-30},${fy+6} Z" fill="rgba(196,52,140,.38)" stroke="#b0307d" stroke-width=".8"/><circle cx="${fx}" cy="${fy}" r="5" fill="#1d2a48"/><circle cx="${fx}" cy="${fy}" r="2" fill="#e4e3d8"/>
+  <text x="${fx+10}" y="${fy-6}" class="pl b">Faro de Punta Sombra</text><text x="${fx+10}" y="${fy+10}" class="pl s">GpD(3)B 15s 47m 21M</text>`;
+  places+=`<text x="${X(1.5)}" y="${Yp(2.22)}" text-anchor="middle" class="pl">Bajos de Corveira</text>`;
+  const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta náutica de la costa de Punta Sombra con cuadrícula de 10 columnas (A a J) y 8 filas">
+<defs><pattern id="${hatch}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#9c8a63" stroke-width=".7" opacity=".55"/></pattern><clipPath id="${clip}"><rect x="${X(0)}" y="${Yp(0)}" width="${C*10}" height="${C*8}"/></clipPath>
+<style>.snd{font:italic 11px "Bodoni Moda",Georgia,serif;fill:#3c5a74}.pl{font:italic 600 13px "Bodoni Moda",Georgia,serif;fill:#1d2a48}.pl.b{font-weight:700;font-style:normal;font-size:13px}.pl.s{font:700 10.5px "Courier Prime",monospace;font-style:normal}.wind{font:600 9.5px "IBM Plex Sans",sans-serif;letter-spacing:.06em;fill:#1d2a48}.lbl text{font:700 14px "Courier Prime",monospace;fill:#1d2a48}.foot{font:600 11px "IBM Plex Sans",sans-serif;letter-spacing:.12em;fill:#1d2a48}</style></defs>
+<rect x="0" y="0" width="${W}" height="${H}" fill="#e4e3d8"/>
+<g clip-path="url(#${clip})"><rect x="${X(0)}" y="${Yp(0)}" width="${C*10}" height="${C*8}" fill="#cfdfe0"/>
+<path d="${d}" fill="none" stroke="#9fbfc4" stroke-width="16" stroke-linejoin="round" opacity=".7"/>
+<path d="${land}" fill="#e6dcc0"/><path d="${land}" fill="url(#${hatch})"/><path d="${d}" fill="none" stroke="#1d2a48" stroke-width="1.6"/>
+${sondas}${rocks}${rose}</g>
+<g stroke="#1d2a48" stroke-width=".6" opacity=".35">${grid}</g>
+${places}
+<g class="lbl">${labels}</g>
+<rect x="${X(0)}" y="${Yp(0)}" width="${C*10}" height="${C*8}" fill="none" stroke="#1d2a48" stroke-width="1.6"/>
+${mode==="print"?"":`<g>${cells}</g>`}
+<text x="${X(0)}" y="${Yp(8)+28}" class="foot">CARTA DE LA COSTA DE PUNTA SOMBRA · SONDAS EN BRAZAS · 1 CASILLA ≈ 2 CABLES</text>
+</svg>`;
+  return `<div class="paper chart"><div class="chart-scroll">${svg}</div>${mode==="print"?"":`<p style="font-family:var(--f-ui);font-size:13px;color:var(--sepia);text-align:center;margin:12px 0 0">Tocad una casilla para marcarla a lápiz. Volved a tocarla para borrarla. <button class="btn" id="clearMarks" style="background:var(--ink);color:var(--paper);border-color:var(--ink);padding:3px 10px;font-size:12px;margin-left:6px">Borrar marcas</button></p>`}</div>`;}
+
+function docRuta(){return `<div class="paper small-note" style="background-color:#dcdcd2"><div class="hand" style="color:var(--pencil)">
+<p>Para mi marinera:</p>
+<p>Sal de los Bajos de Corveira y rema así:</p>
+<p style="font-size:1.2em;font-weight:700">3 a Siroco · 1 a Mediodía · 2 a Levante · 1 a Gregal</p>
+<p>Cada número es una casilla de la carta. Allí te espera la siguiente pista.</p>
+<p class="sign">T.</p></div></div>`;}
+
+function docCueva(){
+  const f=uid("rock"),pf=uid("paint");
+  const flags=["L","E","N","T","E"];
+  const fw=92,fh=62,gap=20,start=(640-(fw*5+gap*4))/2;
+  const tilt=[-3,2,-1.5,2.5,-2];
+  let fl="";flags.forEach((c,i)=>{const x=start+i*(fw+gap),y=96+(i%2?6:0);
+    fl+=`<g transform="translate(${x} ${y}) rotate(${tilt[i]} ${fw/2} ${fh/2})" filter="url(#${pf})" opacity=".93">${flagSVG(c,{attrs:`width="${fw}" height="${fh}"`})}</g>`;});
+  return `<div class="cave"><svg viewBox="0 0 640 330" role="img" aria-label="Pared de roca con cinco banderas pintadas y una flecha hacia arriba">
+<defs><filter id="${f}"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .22  0 0 0 0 .2  0 0 0 0 .18  0 0 0 -1.4 1.1"/></filter>
+<filter id="${pf}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+<radialGradient id="${f}g" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#5b5650"/><stop offset=".7" stop-color="#36332f"/><stop offset="1" stop-color="#1b1a18"/></radialGradient></defs>
+<rect width="640" height="330" fill="url(#${f}g)"/><rect width="640" height="330" filter="url(#${f})" opacity=".9"/>
+<path d="M0 300 Q160 285 320 296 T640 290 L640 330 L0 330 Z" fill="#1c2a2c" opacity=".8"/>
+${fl}
+<g filter="url(#${pf})" stroke="#e8e3d2" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"><path d="M320 270 V196 M296 220 L320 194 L344 220"/></g>
+<text x="372" y="262" font-family="Caveat, cursive" font-size="34" fill="#e8e3d2" opacity=".8" filter="url(#${pf})">T.</text>
+</svg><p>Fotografía de la pared del fondo de la Cova do Vento, tomada con marea baja.</p></div>`;}
+
+function grillePx(cw,ch){const F=10,W=cw*GCOLS+2*F,H=ch*GROWS+2*F;let d=`M0 0H${W}V${H}H0Z`,o="";
+  HOLES.forEach(([r,c])=>{const x=F+c*cw,y=F+r*ch;d+=`M${x} ${y}h${cw}v${ch}h${-cw}Z`;o+=`<rect x="${x+.75}" y="${y+.75}" width="${cw-1.5}" height="${ch-1.5}" fill="none" stroke="#f2b53d" stroke-width="1.5"/>`;});
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="#2d3a33" fill-rule="evenodd"/>${o}</svg>`;}
+function grilleSVG(fill,stroke){let d=`M0 0H${GCOLS}V${GROWS}H0Z`,o="";HOLES.forEach(([r,c])=>{d+=`M${c} ${r}h1v1h-1Z`;o+=`<rect x="${c}" y="${r}" width="1" height="1" fill="none" stroke="${stroke}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;});
+  return `<svg viewBox="0 0 ${GCOLS} ${GROWS}" preserveAspectRatio="none" width="100%" height="100%" style="display:block" aria-hidden="true"><path d="${d}" fill="${fill}" fill-rule="evenodd"/>${o}</svg>`;}
+function docPlantilla(mode){
+  if(mode==="print")return `<div class="paper"><p style="font-family:var(--f-ui);font-size:10pt;text-align:center;margin:0">Cartulina perforada pegada a la tapa del cofre. Recortadla por el borde y vaciad los 17 huecos blancos con un cúter. Su tamaño coincide con el recuadro de puntos de la carta a máquina.</p><div class="grille-print" style="width:${GCOLS*5}mm;height:${GROWS*7}mm">${grilleSVG("#c9cec8","#000")}</div></div>`;
+  return `<div class="paper"><p style="font-family:var(--f-ui);font-size:14px;color:var(--ink);text-align:center;margin:0 0 14px">Arrastrad la cartulina sobre la carta de Tomás a Lucía hasta que encaje.</p>
+<div class="grille-stage" id="gstage">${typedGrid()}<div class="grille" id="grille" tabindex="0" aria-label="Plantilla perforada. Usad las flechas del teclado para moverla."></div></div>
+<p class="grille-msg" id="gmsg"></p>
+<div class="grille-ctl"><button class="btn" id="gsnap">Colocar encima</button><button class="btn" id="gaway">Apartar</button></div></div>`;}
+
+function docUltima(){return `<div class="paper hand"><p style="text-align:right">14 de noviembre, 23:58</p>
+<p>Lucía:</p><p>Si estás leyendo esto es que has llegado al final del juego, como siempre.</p>
+<p>A las 23:17 se ha partido la corona y el faro ha dejado de girar. Con la luz fija, ningún barco sabe dónde está. Hay un pesquero, el Rosalía, encallado en los Bajos de Corveira. Con este mar no llegará nadie a tiempo.</p>
+<p>Voy con el bote. Los llevaré a la Cova do Vento, por la ruta de nuestro juego.</p>
+<p>Si no vuelvo, que se sepa que no abandoné el faro. Solo fui a hacer lo mismo que hace él.</p>
+<p class="sign">Te quiere,<br>el abuelo Tomás</p></div>`;}
+
+function docRecorte(){return `<div class="paper press"><div class="mast"><b>El Eco de la Costa</b><small>Sábado, 16 de noviembre de 1957 · Edición de la mañana</small></div>
+<h3>Cuatro marineros del «Rosalía» aparecen con vida en la Cova do Vento</h3>
+<p class="lede">El torrero de Punta Sombra sigue desaparecido. El faro pasó toda la noche con la luz fija.</p>
+<div class="cols"><p>Los cuatro tripulantes del pesquero Rosalía, que encalló el jueves por la noche en los Bajos de Corveira, fueron hallados al amanecer del viernes en la Cova do Vento, agotados pero con vida.</p>
+<p>Ninguno supo decir quién los sacó del agua. Recuerdan un bote pequeño, pintado de azul, y a un hombre mayor que los dejó en la cueva y volvió a remar hacia el faro sin decir su nombre.</p>
+<p>Del torrero de Punta Sombra, Tomás Albor, no se sabe nada desde esa noche. Algunos vecinos lo acusan de haber dejado su puesto en pleno temporal. La Jefatura de Faros ha abierto un expediente.</p></div></div>`;}
+
+/* ================= RENDER ================= */
+function renderPips(){const p=$("#pips");p.innerHTML=LOCKS.map((l,i)=>`<span class="pip${i<S.solved?" on":""}${i===S.solved&&S.started?" now":""}" title="${i<S.solved?esc(l.title):"Cerrado"}"></span>`).join("");p.setAttribute("aria-label",`${S.solved} de 6 candados abiertos`);}
+function renderTabs(){
+  const docs=unlockedDocs();
+  $("#docCount").textContent=`${docs.length} de ${DOCS.length} documentos`;
+  $("#docTabs").innerHTML=docs.map(d=>`<button class="chip" role="tab" data-doc="${d.id}" aria-selected="${d.id===S.doc}"><small>${d.kind}</small><span>${d.title}</span>${S.seen.includes(d.id)?"":'<em class="new">NUEVO</em>'}</button>`).join("");
+}
+function renderDoc(){
+  const d=DOCS.find(x=>x.id===S.doc)||DOCS[0];
+  const v=$("#viewer");v.innerHTML=`<div class="doc">${d.render("screen")}</div>`;
+  if(d.id==="disco")bindWheel();
+  if(d.id==="nautica")bindChart();
+  if(d.id==="carta")fitTyped();
+  if(d.id==="plantilla")bindGrille();
+}
+function renderLocks(){
+  const box=$("#locks");let h="";
+  LOCKS.forEach((l,i)=>{
+    if(i<S.solved){h+=`<div class="lock done"><div class="lock-h"><div class="lock-n">✓</div><div class="lock-t"><b>${l.title}</b><small>${l.kind}</small></div><div class="lock-ans">${esc(l.display||l.answers[0])}</div></div></div>`;}
+    else if(i===S.solved){
+      const n=S.hints[l.id]||0;
+      const list=[...l.hints.slice(0,Math.min(n,2)).map((t,k)=>`<li><b>Pista ${k+1}</b>${esc(t)}</li>`),...(n>=3?[`<li class="sol"><b>Solución</b>${esc(l.solution)}</li>`]:[])].join("");
+      h+=`<div class="lock current"><div class="lock-h"><div class="lock-n">${i+1}</div><div class="lock-t"><b>${l.title}</b><small>${l.kind}</small></div></div>
+<p class="where">${esc(l.where)}</p>
+<form class="try" id="tryForm" autocomplete="off"><input id="ans-${l.id}" ${l.num?'inputmode="numeric"':'autocapitalize="characters"'} maxlength="${l.len+6}" aria-label="Código para ${esc(l.title)}" placeholder="${l.num?"0".repeat(l.len):l.len<=8?"·".repeat(l.len):"Nombre del lugar"}"><button class="btn primary" type="submit">Probar</button></form>
+<p class="fb" id="fb" aria-live="polite"></p>
+<div class="hints">${[0,1,2].map(k=>`<button class="btn" data-hint="${k}" ${k>n?"disabled":""} ${k<n?"hidden":""}>${k<2?`Pista ${k+1}`:"Ver solución"}</button>`).join("")}</div>
+${list?`<ul class="hint-list">${list}</ul>`:""}</div>`;
+      const left=LOCKS.length-i-1;if(left)h+=`<p class="remaining">Quedan ${left} candado${left>1?"s":""} más por descubrir.</p>`;
+    }
+  });
+  if(S.solved>=LOCKS.length){
+    const t=(S.finishedAt??elapsed()),mins=t/60000,hn=totalHints();
+    const rank=mins<=60&&hn===0?"Torreros de primera clase":mins<=60&&hn<=4?"Torreros":mins<=75?"Ayudantes de faro":"Aprendices de torrero";
+    h+=`<div class="final"><p class="eyebrow" style="color:var(--lamp)">Caso cerrado</p><h3>Tomás no abandonó el faro</h3><p style="margin:0;color:var(--muted);font-size:14px">Leed los dos últimos documentos del expediente.</p>
+<dl><dt>Tiempo</dt><dd>${fmt(t)}</dd><dt>Pistas</dt><dd>${hn}</dd><dt>Códigos fallidos</dt><dd>${S.wrong}</dd><dt>Rango</dt><dd>${rank}</dd></dl></div>`;
+  }
+  box.innerHTML=h;
+  const f=$("#tryForm");if(f)f.addEventListener("submit",onTry);
+  box.querySelectorAll("[data-hint]").forEach(b=>b.addEventListener("click",onHint));
+}
+function renderAll(){renderPips();renderTabs();renderDoc();renderLocks();tick();renderStart();$("#hintCount").textContent=totalHints();}
+function renderStart(){const b=$("#startBtn");b.hidden=S.solved>=LOCKS.length;
+  b.textContent=!S.started?"Empezar el caso":S.running?"Pausar":"Reanudar";b.classList.toggle("primary",!S.running);}
+function tick(){const e=elapsed();const c=$("#clock");c.textContent=fmt(S.finishedAt??e);c.classList.toggle("warn",(S.finishedAt??e)>60*60000);}
+
+/* ================= INTERACCIÓN ================= */
+function start(){if(!S.started){S.started=true;S.running=true;S.startAt=Date.now();$("#howto").open=false;}
+  else if(S.running){S.elapsed=elapsed();S.running=false;}else{S.running=true;S.startAt=Date.now();}
+  save();renderAll();}
+function onTry(ev){
+  ev.preventDefault();
+  const l=LOCKS[S.solved];const inp=$("#ans-"+l.id);const v=norm(inp.value);const fb=$("#fb");
+  if(!v){fb.className="fb bad";fb.textContent="Escribid un código antes de probar.";return;}
+  if(!S.started){S.started=true;S.startAt=Date.now();$("#howto").open=false;}
+  if(!S.running){S.running=true;S.startAt=Date.now();renderStart();}
+  if(l.answers.includes(v)){
+    S.solved++;
+    const newDocs=DOCS.filter(d=>d.sobre===S.solved);
+    if(newDocs.length)S.doc=newDocs[0].id;
+    if(S.solved>=LOCKS.length){S.elapsed=elapsed();S.running=false;S.finishedAt=S.elapsed;}
+    save();renderAll();
+    if(l.story)openModal(`Candado ${S.solved} de 6 abierto`,l.story.t,l.story.p.map(t=>`<p>${esc(t)}</p>`).join("")+`<p class="sobre">Nuevos documentos en el expediente: ${newDocs.map(d=>d.title).join(", ")}. Si jugáis en papel, abrid el sobre ${S.solved}.</p>`,"Ver los documentos");
+    else openModal("Caso cerrado","El cofre se abre",`<p>Dentro, envuelta en un hule, hay una hoja doblada con la letra de Tomás, escrita a las 23:58 de aquella noche.</p><p>Tres semanas después, el mar devolvió un bote azul a la Furna Negra, a los pies del faro. En la popa, con letras blancas, todavía se leía un nombre: LUCÍA.</p><p>Lucía ha pedido que pongan una segunda placa junto a la verja: «Tomás Albor, torrero. 14-XI-1957. No abandonó su puesto».</p><p class="sobre">Si jugáis en papel, abrid el último sobre.</p>`,"Leer la nota de Tomás");
+  }else{
+    S.wrong++;save();
+    fb.className="fb bad";fb.textContent=l.nudges[v]||(l.num&&v.length!==l.len?`Este candado tiene ${l.len} cifras.`:"No se abre. Revisad el expediente.");
+    inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");inp.select();
+  }
+}
+let armTimer=null;
+function onHint(ev){
+  const b=ev.currentTarget,k=+b.dataset.hint,l=LOCKS[S.solved];
+  if(!b.classList.contains("arm")){document.querySelectorAll("[data-hint].arm").forEach(x=>{x.classList.remove("arm");x.textContent=x.dataset.hint==="2"?"Ver solución":`Pista ${+x.dataset.hint+1}`;});
+    b.classList.add("arm");b.textContent=k<2?"¿Seguro? Pulsa otra vez":"¿Ver la solución?";clearTimeout(armTimer);
+    armTimer=setTimeout(()=>{b.classList.remove("arm");b.textContent=k<2?`Pista ${k+1}`:"Ver solución";},3500);return;}
+  clearTimeout(armTimer);S.hints[l.id]=Math.max(S.hints[l.id]||0,k+1);save();renderLocks();$("#hintCount").textContent=totalHints();
+}
+function openModal(eyebrow,title,body,btn){$("#modalEyebrow").textContent=eyebrow;$("#modalTitle").textContent=title;$("#modalBody").innerHTML=body;$("#modalBtn").textContent=btn||"Seguir";$("#modal").hidden=false;$("#modalBtn").focus();}
+function closeModal(){$("#modal").hidden=true;const v=$("#exp-h");if(v&&window.innerWidth<=920)v.scrollIntoView({behavior:"smooth"});}
+
+function bindWheel(){
+  const g=document.querySelector("#viewer .wheel-inner"),rd=$("#wread");
+  const upd=()=>{g.style.transform=`rotate(${-S.wheel*360/26}deg)`;const k=((S.wheel%26)+26)%26;rd.textContent=`A sobre ${AB[k]} · giro ${k}`;save();};
+  $("#wl").onclick=()=>{S.wheel--;upd();};$("#wr").onclick=()=>{S.wheel++;upd();};upd();
+}
+function bindChart(){
+  document.querySelectorAll("#viewer .chart .cell").forEach(c=>c.addEventListener("click",()=>{const id=c.dataset.cell;const i=S.marks.indexOf(id);if(i>=0)S.marks.splice(i,1);else S.marks.push(id);c.classList.toggle("marked");save();}));
+  const cm=$("#clearMarks");if(cm)cm.onclick=()=>{S.marks=[];save();document.querySelectorAll(".chart .cell.marked").forEach(c=>c.classList.remove("marked"));};
+}
+function cellSize(avail){const cw=Math.max(9,Math.min(21,Math.floor(avail/GCOLS)));return{cw,ch:Math.round(cw*1.38)};}
+function fitTyped(){const box=document.querySelector("#viewer .typed-sheet");if(!box)return;const {cw,ch}=cellSize(box.clientWidth);box.style.setProperty("--cw",cw+"px");box.style.setProperty("--ch",ch+"px");}
+function bindGrille(){
+  const stage=$("#gstage"),gr=$("#grille"),msg=$("#gmsg");
+  let cw,ch,gw,gh;
+  const layout=()=>{const p=stage.parentElement,cs=getComputedStyle(p);const s=cellSize(p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-22);cw=s.cw;ch=s.ch;gw=cw*GCOLS;gh=ch*GROWS;
+    stage.style.setProperty("--cw",cw+"px");stage.style.setProperty("--ch",ch+"px");stage.style.width=gw+"px";stage.style.height=(gh*2+30)+"px";gr.innerHTML=grillePx(cw,ch);
+    if(S.gx==null){S.gx=0;S.gy=gh+30;}place();};
+  const place=()=>{const ax=Math.abs(S.gx)<1&&Math.abs(S.gy)<1;gr.style.transform=`translate(${S.gx*1}px,${S.gy*1}px)`;gr.classList.toggle("aligned",ax);
+    msg.textContent=ax?"Encaja. Leed las letras que asoman, de izquierda a derecha y de arriba abajo.":"";};
+  let drag=null;
+  gr.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,gx:S.gx,gy:S.gy};gr.setPointerCapture(e.pointerId);gr.classList.add("dragging");});
+  gr.addEventListener("pointermove",e=>{if(!drag)return;S.gx=drag.gx+e.clientX-drag.x;S.gy=drag.gy+e.clientY-drag.y;
+    S.gx=Math.max(-gw*.6,Math.min(gw*.6,S.gx));S.gy=Math.max(-gh*.3,Math.min(gh+30,S.gy));
+    if(Math.abs(S.gx)<cw*.45&&Math.abs(S.gy)<ch*.45){S.gx=0;S.gy=0;}place();});
+  const end=()=>{if(!drag)return;drag=null;gr.classList.remove("dragging");save();};
+  gr.addEventListener("pointerup",end);gr.addEventListener("pointercancel",end);
+  gr.addEventListener("keydown",e=>{const m={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(!m)return;e.preventDefault();S.gx+=m[0];S.gy+=m[1];if(Math.abs(S.gx)<cw*.45&&Math.abs(S.gy)<ch*.45){S.gx=0;S.gy=0;}place();save();});
+  $("#gsnap").onclick=()=>{S.gx=0;S.gy=0;place();save();};
+  $("#gaway").onclick=()=>{S.gx=0;S.gy=gh+30;place();save();};
+  // al cambiar el tamaño, la posición se reinicia a "apartada" si no estaba alineada
+  layout();
+  bindGrille.relayout=()=>{const wasAligned=S.gx===0&&S.gy===0;S.gx=wasAligned?0:null;S.gy=wasAligned?0:null;layout();};
+}
+
+/* ================= DOSIER IMPRIMIBLE ================= */
+function buildPrint(){
+  let h=`<section class="p-page"><div class="p-cover"><p style="letter-spacing:.2em;text-transform:uppercase;font-size:10pt">Escape room de mesa · Caso nº 1</p><div class="n" style="font-size:40pt">El faro de<br>Punta Sombra</div>
+<p style="margin-top:8mm">1–4 jugadores · 60 minutos · a partir de 12 años</p>
+<p>Imprimid a doble cara y en color (las banderas lo necesitan). Separad las hojas por sobres y guardad cada grupo en un sobre o una carpeta. Comprobad los códigos y pedid pistas en la sala de investigación, abriendo el archivo del juego en el móvil o el ordenador.</p>
+<p>Necesitaréis tijeras, un cúter, un encuadernador y lápiz.</p></div></section>`;
+  SOBRES.forEach((name,i)=>{
+    h+=`<section class="p-page"><div class="p-cover"><div class="n">${i===0?"0":i}</div><h2>Sobre ${i}</h2><p>${name}.</p>${i?`<p class="warn">No lo abráis hasta que la sala lo indique</p>`:""}</div></section>`;
+    DOCS.filter(d=>d.sobre===i).forEach(d=>{h+=`<section class="p-page"><p class="p-doc-title">Sobre ${i} · ${d.title}</p>${d.render("print")}</section>`;});
+  });
+  $("#print-dossier").innerHTML=h;
+}
+
+/* ================= ARRANQUE ================= */
+function boot(data){
+  if(data&&data.S)S=Object.assign(fresh(),data.S);else load();
+  if(!unlockedDocs().some(d=>d.id===S.doc))S.doc="lucia";
+  if(!S.seen.includes(S.doc))S.seen.push(S.doc);
+  $("#howto").open=!S.started;
+  renderAll();buildPrint();
+  $("#docTabs").addEventListener("click",e=>{const b=e.target.closest("[data-doc]");if(!b)return;S.doc=b.dataset.doc;if(!S.seen.includes(S.doc))S.seen.push(S.doc);save();renderTabs();renderDoc();});
+  $("#startBtn").addEventListener("click",start);
+  let armReset=null;
+  $("#resetBtn").addEventListener("click",e=>{const b=e.currentTarget;if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="¿Borrar la partida?";armReset=setTimeout(()=>{b.classList.remove("arm");b.textContent="Reiniciar";},3500);return;}
+    clearTimeout(armReset);b.classList.remove("arm");b.textContent="Reiniciar";S=fresh();save();$("#howto").open=true;renderAll();});
+  $("#modalBtn").addEventListener("click",()=>{closeModal();if(!S.seen.includes(S.doc))S.seen.push(S.doc);save();renderTabs();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeModal();});
+  let inFrame=true;try{inFrame=window.self!==window.top;}catch(e){}
+  if(!inFrame){$("#printBtn").hidden=false;$("#printBtn").addEventListener("click",()=>window.print());}
+  let rt=null;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(S.doc==="carta")fitTyped();if(S.doc==="plantilla"&&bindGrille.relayout)bindGrille.relayout();},150);});
+  setInterval(tick,1000);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+})();
+</script>
